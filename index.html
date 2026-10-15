@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lyric Video Player</title>
+<style>
+@font-face{font-family:Fredoka;font-weight:600;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Fredoka;font-weight:600;src:url(fonts/fredoka-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--pink:#ff7fae;--ink:#5b4263;--bg:#2a2140}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:Nunito,system-ui,sans-serif;font-weight:700}
+body.render{background:#000;overflow:hidden}
+#app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,.85fr);gap:16px;max-width:1500px;margin:0 auto;padding:16px}
+#preview{min-width:0;position:sticky;top:16px;align-self:start}
+#stage{display:flex;justify-content:center;padding:0}
+canvas{display:block;width:min(100%,calc((100vh - 150px)*16/9));aspect-ratio:16/9;border-radius:14px;box-shadow:0 10px 40px #0008;background:#000}
+body.render #stage{padding:0}body.render canvas{width:100vw;height:100vh;border-radius:0;box-shadow:none}
+body.render #app{display:block;padding:0}body.render #bar,body.render #sync{display:none!important}
+#bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0 0}
+button,label.btn{font:inherit;border:0;border-radius:999px;padding:9px 16px;background:#ff9cc2;color:#4a2a52;cursor:pointer}
+button:hover,label.btn:hover{background:#ffb3d1}button.alt,label.btn{background:#cdbbff}
+input[type=range]{flex:1;min-width:160px;accent-color:#ff7fae}
+#time{min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+#tlwrap{margin-top:10px;background:#241b39;border:1px solid #ffffff1c;border-radius:14px;padding:10px 12px 8px}
+#tlhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+#tlhead .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%}
+#wave{display:block;width:100%;height:72px;border-radius:10px;background:#171026;cursor:pointer;touch-action:none}
+#tlhint{font-size:11px;opacity:.6;margin-top:4px;text-transform:none;letter-spacing:0}
+#sync{min-width:0;max-height:calc(100vh - 32px);overflow:auto;padding:18px;background:#3a2d58;border:1px solid #ffffff18;border-radius:18px;box-shadow:0 12px 30px #17102666}
+#sync textarea{width:100%;height:150px;border-radius:12px;border:2px solid #ff9cc2;background:#fff8fb;color:#4a2a52;padding:10px;font:600 14px/1.4 Nunito,sans-serif}
+#sync .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#sync h3{margin:.2em 0 .4em}#sync small{opacity:.8;font-weight:600}
+#synchead{display:flex;justify-content:space-between;gap:12px;align-items:start}
+#synchead small{display:block;text-align:right}
+#playline{margin:12px 0;background:#241b39;border:1px solid #ffffff1c;border-radius:12px;padding:12px 14px;color:#ffd7e6;min-height:50px}
+#playline b{display:block;color:#fff;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-bottom:4px}
+#tap{font-size:22px;padding:18px 34px;background:#ff7fae}
+#nowline{background:#fff8fb;color:#4a2a52;border-radius:12px;padding:10px 14px;min-height:48px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:3px 4px;text-align:left}
+th{position:sticky;top:0;background:#fff8fb;z-index:1}
+td input{width:100%;border:1px solid #cdbbff;border-radius:6px;padding:4px;font:600 13px Nunito,sans-serif}
+td input.t{width:78px}
+#tablewrap{height:min(42vh,430px);overflow:auto;background:#fff8fb;color:#4a2a52;border-radius:12px;padding:6px}
+#tbl tr.active td{background:#ffe0ec}#tbl tr.active td:first-child{border-left:4px solid #ff4f93;font-weight:900}
+#tbl tr.active input{border-color:#ff7fae;background:#fff}
+@media(max-width:900px){#app{display:block;padding:10px}#preview{position:static}#sync{max-height:none;margin-top:14px}}
+</style>
+</head>
+<body>
+<div id="app">
+<section id="preview">
+<div id="stage"><canvas id="c" width="1280" height="720"></canvas></div>
+<div id="bar">
+  <button id="play">▶ Play</button>
+  <input id="seek" type="range" min="0" max="334" step="0.05" value="0">
+  <span id="time">0:00 / 0:00</span>
+  <label class="btn">Load mp3<input id="mp3" type="file" accept="audio/*" hidden></label>
+  <label class="btn">Load lyrics<input id="lyf" type="file" accept=".js,.json,.txt" hidden></label>
+  <button class="alt" id="syncbtn">⏱ Sync lyrics</button>
+  <button class="alt" id="fs">⛶ Fullscreen</button>
+</div>
+<div id="tlwrap">
+  <div id="tlhead"><span class="fname" id="fname">♪ no audio loaded</span><span id="wtime">0:00 / 0:00</span></div>
+  <canvas id="wave" height="72"></canvas>
+  <div id="tlhint">Click / drag on the waveform to seek. Load an mp3 to see its spikes.</div>
+</div>
+</section>
+
+<div id="sync" hidden>
+  <div id="synchead"><div><h3>Tap-to-sync lyrics</h3><small>Keep this panel open while the preview plays.</small></div><small>Space = stamp<br>Backspace = undo</small></div>
+  <small>Paste one line per row as <b>romaji | English</b> (copy both from the lyricstranslate page). Press “Start”, then tap <b>Space</b> (or the big button) the moment each line begins. Backspace undoes the last tap.</small>
+  <div id="playline"><b>Current playback</b><span>—</span></div>
+  <textarea id="paste" placeholder="romaji line | English line&#10;romaji line | English line"></textarea>
+  <small>Optional: or paste the romaji above and the English here (paired line by line — then tidy any rows in the table). Section tags like [Chorus], Genius links and “You might also like” junk are stripped automatically.</small>
+  <textarea id="paste2" placeholder="English lines (optional, one per romaji line)"></textarea>
+  <div class="row">
+    <button id="start">▶ Start tapping</button>
+    <label>from <input id="from" type="number" value="0" step="0.5" style="width:70px"> s</label>
+    <label>tap latency <input id="lat" type="number" value="0.12" step="0.02" style="width:70px"> s</label>
+    <button id="tap" class="alt">TAP ♡</button>
+    <button id="undo" class="alt">↶ Undo</button>
+  </div>
+  <div id="nowline">—</div>
+  <div class="row"><b>Timings</b> <small>(edit any value, press “Apply” to refresh the preview)</small>
+    <button id="apply">Apply</button><button id="dl">⬇ Download lyrics.js</button></div>
+  <div id="tablewrap"><table id="tbl"></table></div>
+</div>
+</div>
+<audio id="a" src="song.mp3" preload="auto"></audio>
+
+<script src="scenes.js"></script>
+<script src="stills.js"></script>
+<script src="lyrics.js"></script>
+<script>
+'use strict';
+const P = new URLSearchParams(location.search), RENDER = P.has('render');
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const AUD = document.getElementById('a');
+let DUR = +(P.get('dur') || 334.29);
+if (RENDER) { document.body.classList.add('render'); cv.width = +P.get('w') || 1920; cv.height = +P.get('h') || 1080; }
+const $ = id => document.getElementById(id);
+
+/* ---------------- lyrics model ---------------- */
+let LY = [];
+function setLyrics(arr) {
+  LY = (arr || []).map(x => ({ t: +x.t, e: x.e != null ? +x.e : null, romaji: String(x.romaji || ''), en: String(x.en || '') }))
+    .filter(x => isFinite(x.t)).sort((a, b) => a.t - b.t);
+  LY.forEach((l, i) => {
+    const nx = LY[i + 1]; l.end = l.e != null ? l.e : Math.min(nx ? nx.t - 0.12 : l.t + 8, l.t + 9);
+    if (l.end < l.t + 0.5) l.end = l.t + 0.5;
+  });
+}
+setLyrics(window.LYRICS);
+
+/* ---------------- text helpers ---------------- */
+const FR = 'Fredoka, "Nunito", sans-serif', NU = 'Nunito, sans-serif';
+function layoutText(c, text, fam, maxS, minS, maxW, maxLines) {
+  const words = text.split(/\s+/).filter(Boolean);
+  for (let s = maxS; s >= minS; s -= 2) {
+    c.font = `600 ${s}px ${fam}`;
+    const lines = []; let cur = '';
+    for (const w of words) {
+      const tr = cur ? cur + ' ' + w : w;
+      if (c.measureText(tr).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tr;
+    }
+    if (cur) lines.push(cur);
+    if (lines.length <= maxLines || s - 2 < minS) return { size: s, lines: lines.map(t => ({ t, w: c.measureText(t).width })), lh: s * 1.18 };
+  }
+}
+function drawSweep(c, lay, cx, topY, p, fam, base, fill, outline, wt) {
+  c.font = `${wt} ${lay.size}px ${fam}`; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; c.lineCap = 'round';
+  const total = lay.lines.reduce((s, l) => s + l.w, 0); let filled = p * total, acc = 0, edge = null;
+  lay.lines.forEach((l, i) => {
+    const x = cx - l.w / 2, y = topY + lay.size * 0.95 + i * lay.lh;
+    c.strokeStyle = outline; c.lineWidth = lay.size * 0.2; c.strokeText(l.t, x, y);
+    c.fillStyle = base; c.fillText(l.t, x, y);
+    const fl = clamp(filled - acc, 0, l.w);
+    if (fl > 0) {
+      c.save(); c.beginPath(); c.rect(x - 4, y - lay.size, fl + 4, lay.size * 1.4); c.clip();
+      c.fillStyle = 'rgba(255,255,255,0.0)'; c.fillStyle = fill; c.fillText(l.t, x, y); c.restore();
+      if (fl < l.w) edge = { x: x + fl, y: y - lay.size * 0.35 };
+    }
+    acc += l.w;
+  });
+  return edge;
+}
+function lineLayout(c, l) {
+  if (!l._lay) {
+    l._r = layoutText(c, l.romaji || ' ', FR, 62, 34, 1640, 2);
+    l._e = layoutText(c, l.en || ' ', NU, 38, 24, 1640, 2);
+  }
+  return l;
+}
+function fmt(s) { s = Math.max(0, s | 0); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); }
+
+/* ---------------- bottom panel (30%) ---------------- */
+const PY = TH, PH = 1080 - TH;   // 756 → 324
+function drawLine(c, l, t, alpha, dy, pop) {
+  lineLayout(c, l); l._lay = 1;
+  const R = l._r, E = l._e, gap = 12;
+  const hR = R.lines.length * R.lh, hE = E.lines.length * E.lh, tot = hR + gap + hE;
+  const cx = 960, topY = 44 + (224 - tot) / 2 + 2;
+  const p = clamp((t - l.t) / (l.end - l.t - 0.05)), fit = Math.min(1, 188 / tot);
+  c.save(); c.globalAlpha = alpha; c.translate(cx, 156 + dy); c.scale(pop * fit, pop * fit); c.translate(-cx, -156);
+  const edge = drawSweep(c, R, cx, topY, p, FR, '#a37bc4', '#ff4f93', '#ffffff', 600);
+  const e2 = drawSweep(c, E, cx, topY + hR + gap, p, NU, '#7d6a98', '#18a999', '#ffffff', 700);
+  c.restore();
+  if (edge && alpha > 0.5) { c.save(); c.globalAlpha = alpha; c.fillStyle = '#ffd24d'; star4(c, edge.x, edge.y + dy, 14 + 4 * Math.sin(t * 14), t * 3); c.fill(); c.restore(); }
+}
+function scallopRow(c, y, r, step, col, off = 0) { c.fillStyle = col; c.beginPath(); for (let x = -r + off; x < TW + r; x += step) circ(c, x, y, r); c.fill(); }
+function drawBottom(c, t, D) {
+  c.save(); c.translate(0, PY);
+  c.fillStyle = grad(c, 0, 0, 0, PH, [[0, '#fff3f8'], [1, '#ffdfeb']]); c.fillRect(0, 0, TW, PH);
+  // drifting polka dots
+  c.fillStyle = 'rgba(255,160,195,0.22)'; c.beginPath();
+  const drift = (t * 14) % 120;
+  for (let r = 0; r < 4; r++) for (let x = -120; x < TW + 120; x += 120) circ(c, x + drift + (r % 2) * 60, 20 + r * 90, 9);
+  c.fill();
+  // scalloped top border
+  c.fillStyle = '#ffb0cd'; c.fillRect(0, 0, TW, 12);
+  scallopRow(c, 12, 23, 46, '#ffb0cd'); scallopRow(c, 8, 19, 46, '#fff7fb');
+  // card
+  c.save(); c.shadowColor = 'rgba(255,127,174,0.35)'; c.shadowBlur = 26; c.shadowOffsetY = 6;
+  c.fillStyle = 'rgba(255,255,255,0.84)'; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.fill(); c.restore();
+  c.strokeStyle = '#ff9cc2'; c.lineWidth = 4; c.setLineDash([14, 11]); c.beginPath(); c.roundRect(82, 56, 1756, 200, 30); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = '#ffd6e6'; c.lineWidth = 3; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.stroke();
+  // corner charms
+  c.fillStyle = '#ff7fae'; for (const [x, y, s] of [[70, 44, 16], [1850, 44, 13], [70, 268, 13], [1850, 268, 16]]) { heartPath(c, x, y + 2, s + Math.sin(t * 3 + x) * 1.5); c.fill(); }
+  c.fillStyle = '#ffd24d'; star4(c, 120, 36, 11 + Math.sin(t * 4) * 2, t); c.fill(); star4(c, 1800, 276, 11 + Math.cos(t * 4) * 2, -t); c.fill();
+
+  // lyrics
+  let idx = -1; for (let i = 0; i < LY.length; i++) if (LY[i].t <= t) idx = i; else break;
+  const cur = idx >= 0 ? LY[idx] : null;
+  const visible = cur && t < cur.end + 1.1;
+  if (visible) {
+    const since = t - cur.t, pop = 0.9 + 0.1 * easeOutBack(clamp(since / 0.45));
+    const fadeOut = 1 - clamp((t - (cur.end + 0.7)) / 0.4);
+    if (idx > 0 && since < 0.4) { const pl = LY[idx - 1]; drawLine(c, pl, pl.end, 1 - since / 0.4, -22 * (since / 0.4), 1); }
+    drawLine(c, cur, t, clamp(since / 0.25) * fadeOut, (1 - ease(clamp(since / 0.45))) * 22, pop);
+  } else { // instrumental: bouncing dots
+    const cols = ['#ff8fb8', '#b79bff', '#7fd6c4'];
+    cols.forEach((col, i) => { c.fillStyle = col; c.beginPath(); circ(c, 900 + i * 60, 160 - Math.abs(Math.sin(t * 4 + i * 0.7)) * 26, 13); c.fill(); });
+    mochi(c, 1090, 190, 26, t);
+  }
+  // progress bar with a walking mochi
+  const px0 = 90, px1 = 1830, pr = clamp(t / D), by = 306;
+  c.fillStyle = '#ffd0e2'; c.beginPath(); c.roundRect(px0, by - 6, px1 - px0, 12, 6); c.fill();
+  c.fillStyle = grad(c, px0, 0, px1, 0, [[0, '#ff8fb8'], [1, '#b79bff']]); c.beginPath(); c.roundRect(px0, by - 6, Math.max(12, (px1 - px0) * pr), 12, 6); c.fill();
+  mochi(c, px0 + (px1 - px0) * pr, by - 4, 15, t * 1.6);
+  c.font = `700 15px ${NU}`; c.fillStyle = '#b087b7'; c.textAlign = 'left'; c.fillText(fmt(t), px0, 322); c.textAlign = 'right'; c.fillText(fmt(D), px1, 322); c.textAlign = 'left';
+  c.restore();
+}
+
+/* ---------------- title / ending overlays ---------------- */
+function drawOverlay(c, t, D) {
+  const a = ease(clamp(t / 1.2)) * (1 - ease(clamp((t - 8) / 1.6)));
+  if (a > 0.01) {
+    c.save(); c.globalAlpha = a; c.translate(0, (1 - a) * 16);
+    c.fillStyle = 'rgba(255,255,255,0.80)'; c.beginPath(); c.roundRect(360, 190, 1200, 290, 60); c.fill();
+    c.strokeStyle = '#ff9cc2'; c.lineWidth = 5; c.setLineDash([16, 12]); c.beginPath(); c.roundRect(378, 208, 1164, 254, 46); c.stroke(); c.setLineDash([]);
+    c.textAlign = 'center'; c.lineJoin = 'round';
+    c.font = `600 86px ${FR}`; c.strokeStyle = '#fff'; c.lineWidth = 16; c.strokeText('One More Time,', 960, 306); c.fillStyle = '#ff4f93'; c.fillText('One More Time,', 960, 306);
+    c.strokeText('One More Chance', 960, 396); c.fillStyle = '#a37bc4'; c.fillText('One More Chance', 960, 396);
+    c.font = `700 36px ${NU}`; c.fillStyle = '#7d6a98'; c.fillText('Masayoshi Yamazaki', 960, 444);
+    c.fillStyle = '#ffd24d'; star4(c, 420, 250, 22, t); c.fill(); star4(c, 1500, 420, 18, -t); c.fill();
+    c.fillStyle = '#ff7fae'; heartPath(c, 1480, 250, 18); c.fill(); heartPath(c, 440, 430, 15); c.fill();
+    c.restore(); c.textAlign = 'left';
+  }
+  const b = ease(clamp((t - (D - 9)) / 1.5)); // closing card
+  if (b > 0.01) {
+    c.save(); c.globalAlpha = b; c.textAlign = 'center'; c.lineJoin = 'round';
+    c.font = `600 70px ${FR}`; c.strokeStyle = '#fff'; c.lineWidth = 14; c.strokeText('thank you for listening', 960, 360); c.fillStyle = '#ff4f93'; c.fillText('thank you for listening', 960, 360);
+    c.fillStyle = '#ff7fae'; heartPath(c, 960, 420, 26 + Math.sin(t * 4) * 3); c.fill();
+    c.restore(); c.textAlign = 'left';
+  }
+}
+
+/* ---------------- frame ---------------- */
+function draw(t) {
+  const c = ctx; c.setTransform(cv.width / 1920, 0, 0, cv.height / 1080, 0, 0);
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.textAlign = 'left';
+  drawTop(c, t, DUR); drawOverlay(c, t, DUR); drawBottom(c, t, DUR);
+}
+window.renderFrame = t => draw(t);
+const fontsReady = Promise.all([document.fonts.load(`600 40px Fredoka`), document.fonts.load(`700 30px Nunito`), loadStills()]).catch(() => {});
+window.ready = fontsReady;
+
+/* ---------------- player ---------------- */
+if (!RENDER) {
+  const play = $('play'), seek = $('seek'), tl = $('time');
+  let ready = false; fontsReady.then(() => { ready = true; draw(AUD.currentTime || 0); });
+  AUD.addEventListener('loadedmetadata', () => { if (isFinite(AUD.duration)) { DUR = AUD.duration; seek.max = DUR; const wt = $('wtime'); if (wt) wt.textContent = fmt(0) + ' / ' + fmt(DUR); } });
+  play.onclick = () => { AUD.paused ? AUD.play() : AUD.pause(); };
+  AUD.onplay = () => play.textContent = '❚❚ Pause'; AUD.onpause = () => play.textContent = '▶ Play';
+  seek.oninput = () => { AUD.currentTime = +seek.value; };
+  $('mp3').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (AUD.src.startsWith('blob:')) URL.revokeObjectURL(AUD.src);
+    AUD.src = URL.createObjectURL(f);
+    $('fname').textContent = '♪ ' + f.name;
+    try { await buildPeaks(await f.arrayBuffer()); } catch (err) { PEAKS_READY = false; }
+  };
+  $('lyf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const s = await f.text(); loadLyricsText(s); };
+  $('fs').onclick = () => cv.requestFullscreen && cv.requestFullscreen();
+  function loadLyricsText(s) { try { setLyrics(JSON.parse(s.slice(s.indexOf('['), s.lastIndexOf(']') + 1))); buildTable(); } catch (err) { alert('Could not read that lyrics file'); } }
+
+  /* ----- audio waveform timeline (feature 1) ----- */
+  const wave = $('wave'), wctx = wave.getContext('2d');
+  const NPEAKS = 900;
+  let PEAKS = new Array(NPEAKS).fill(0), PEAKS_READY = false, actx = null;
+  function sizeWave() {
+    const r = wave.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(200, Math.round(r.width * dpr)), H = Math.round(72 * dpr);
+    if (wave.width !== W || wave.height !== H) { wave.width = W; wave.height = H; }
+  }
+  window.addEventListener('resize', sizeWave); sizeWave();
+  async function buildPeaks(buf) {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const ab = buf.slice(0);
+    const audio = await actx.decodeAudioData(ab);
+    const ch = audio.getChannelData(0), block = Math.floor(ch.length / NPEAKS) || 1;
+    PEAKS = new Array(NPEAKS).fill(0);
+    for (let i = 0; i < NPEAKS; i++) {
+      let peak = 0;
+      const s0 = i * block, s1 = Math.min(ch.length, s0 + block);
+      for (let s = s0; s < s1; s += 7) { const v = Math.abs(ch[s]); if (v > peak) peak = v; }
+      PEAKS[i] = peak;
+    }
+    const mx = Math.max(0.01, ...PEAKS);
+    PEAKS = PEAKS.map(v => Math.pow(v / mx, 0.8));
+    PEAKS_READY = true;
+  }
+  // try to build peaks for the default song.mp3 (fails silently if missing)
+  fetch(AUD.src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(b => buildPeaks(b)).catch(() => { PEAKS_READY = false; });
+  function drawWave(t) {
+    sizeWave();
+    const W = wave.width, H = wave.height;
+    wctx.clearRect(0, 0, W, H);
+    wctx.fillStyle = '#171026'; wctx.fillRect(0, 0, W, H);
+    const D = DUR || 1, pr = Math.min(1, t / D), mid = H * 0.56, amp = H * 0.42;
+    const bw = W / NPEAKS;
+    for (let i = 0; i < NPEAKS; i++) {
+      const v = PEAKS_READY ? PEAKS[i] : 0.06;
+      const h = Math.max(2, v * amp * 2);
+      const x = i * bw, played = (i / NPEAKS) <= pr;
+      wctx.fillStyle = played ? '#ff7fae' : '#5d4a75';
+      wctx.fillRect(x + 0.5, mid - h / 2, Math.max(1, bw - 1.2), h);
+    }
+    // lyric line ticks
+    wctx.fillStyle = '#ffd24d';
+    for (const l of LY) {
+      if (!isFinite(l.t) || l.t > D) continue;
+      const x = (l.t / D) * W;
+      wctx.fillRect(x - 1, H - 9, 2, 7);
+    }
+    // playhead
+    wctx.fillStyle = '#fff';
+    wctx.fillRect(pr * W - 1, 0, 2, H);
+    if (!PEAKS_READY) {
+      wctx.fillStyle = 'rgba(255,255,255,0.65)';
+      wctx.font = `${Math.round(H * 0.22)}px Nunito, sans-serif`;
+      wctx.textAlign = 'center';
+      wctx.fillText('Load an mp3 to see the waveform', W / 2, mid + 4);
+      wctx.textAlign = 'left';
+    }
+  }
+  let scrubbing = false;
+  function waveSeek(e) {
+    const r = wave.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    if (isFinite(DUR) && DUR > 0) AUD.currentTime = ratio * DUR;
+  }
+  wave.addEventListener('pointerdown', e => { scrubbing = true; wave.setPointerCapture(e.pointerId); waveSeek(e); });
+  wave.addEventListener('pointermove', e => { if (scrubbing) waveSeek(e); });
+  wave.addEventListener('pointerup', () => scrubbing = false);
+  wave.addEventListener('pointercancel', () => scrubbing = false);
+
+  (function loop() { if (ready) { const t = AUD.currentTime || 0; draw(t); drawWave(t); updateSyncPlayback(t); if (document.activeElement !== seek) seek.value = t; tl.textContent = fmt(t) + ' / ' + fmt(DUR); const wt = $('wtime'); if (wt) wt.textContent = fmt(t) + ' / ' + fmt(DUR); } requestAnimationFrame(loop); })();
+
+  /* ----- tap-to-sync tool ----- */
+  const S = { lines: [], stamps: [], idx: 0, on: false };
+  $('syncbtn').onclick = () => { $('sync').hidden = !$('sync').hidden; document.body.classList.toggle('sync-open', !$('sync').hidden); if (!$('sync').hidden) $('sync').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  function cleanLines(txt) {
+    return txt.split('\n').map(s => s.trim()).filter(s => s && !/^you might also like$/i.test(s))
+      .filter(s => !/^\[[^\]]*\]\(https?:[^)]*-lyrics\)$/i.test(s))          // links to other songs
+      .map(s => s.replace(/\[([^\]]*)\]\(https?:[^)]*\)/g, '$1'))             // [text](url) -> text
+      .filter(s => !/^\[[^\]]*\]$/.test(s) && !/^(english|romaji)\s*:?$/i.test(s)); // [Chorus] etc.
+  }
+  function parsePaste() {
+    const A = cleanLines($('paste').value), B = cleanLines($('paste2').value);
+    if (B.length) { const n = Math.max(A.length, B.length); S.lines = Array.from({ length: n }, (_, i) => ({ romaji: A[i] || '', en: B[i] || '' })); }
+    else S.lines = A.map(s => { const i = s.indexOf('|'); return i < 0 ? { romaji: s, en: '' } : { romaji: s.slice(0, i).trim(), en: s.slice(i + 1).trim() }; });
+    $('nowline').textContent = S.lines.length + ' lines ready' + (B.length ? ` (romaji ${A.length}, English ${B.length})` : '');
+  }
+  function nowLine() {
+    $('nowline').textContent = !S.lines.length ? '—' : S.idx >= S.lines.length ? 'All lines stamped ✔ — check the table below' :
+      `Next (${S.idx + 1}/${S.lines.length}): ${S.lines[S.idx].romaji}`;
+  }
+  $('paste').oninput = $('paste2').oninput = parsePaste;
+  $('start').onclick = () => { parsePaste(); if (!S.lines.length) return alert('Paste your lines first (romaji | English)'); S.stamps = []; S.idx = 0; S.on = true; AUD.currentTime = +$('from').value || 0; AUD.play(); nowLine(); };
+  function tap() {
+    if (!S.on || S.idx >= S.lines.length) return;
+    S.stamps[S.idx] = Math.max(0, +(AUD.currentTime - (+$('lat').value || 0)).toFixed(2)); S.idx++; nowLine();
+    if (S.idx >= S.lines.length) { S.on = false; setLyrics(S.lines.map((l, i) => ({ t: S.stamps[i], romaji: l.romaji, en: l.en }))); buildTable(); }
+  }
+  function undo() { if (S.idx > 0) { S.idx--; S.on = true; AUD.currentTime = Math.max(0, S.stamps[S.idx] - 2); nowLine(); } }
+  $('tap').onclick = tap; $('undo').onclick = undo;
+  document.addEventListener('keydown', e => {
+    if ($('sync').hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); tap(); } else if (e.code === 'Backspace') { e.preventDefault(); undo(); }
+  });
+  let activeRow = -1;
+  function updateSyncPlayback(t) {
+    const current = LY.reduce((found, line, i) => line.t <= t ? i : found, -1);
+    const label = $('playline').querySelector('span');
+    label.textContent = current < 0 ? 'Waiting for the first lyric line…' : LY[current].romaji || LY[current].en || 'Untitled line';
+    if (current === activeRow) return;
+    activeRow = current;
+    [...$('tbl').querySelectorAll('tr')].forEach((row, i) => row.classList.toggle('active', i - 1 === current));
+    const row = current >= 0 ? $('tbl').querySelectorAll('tr')[current + 1] : null;
+    if (row && $('tablewrap').scrollHeight > $('tablewrap').clientHeight) row.scrollIntoView({ block: 'nearest' });
+  }
+  function buildTable() {
+    const tb = $('tbl'); tb.innerHTML = '<tr><th>#</th><th>start (s)</th><th>romaji</th><th>English</th></tr>';
+    LY.forEach((l, i) => {
+      const tr = document.createElement('tr'); tr.dataset.index = i;
+      tr.innerHTML = `<td>${i + 1}</td><td><input class="t" type="number" step="0.05" value="${l.t}"></td><td><input value=""></td><td><input value=""></td>`;
+      const ins = tr.querySelectorAll('input'); ins[1].value = l.romaji; ins[2].value = l.en; tb.appendChild(tr);
+    });
+  }
+  function readTable() {
+    const rows = [...$('tbl').querySelectorAll('tr')].slice(1);
+    return rows.map(r => { const i = r.querySelectorAll('input'); return { t: +i[0].value, romaji: i[1].value, en: i[2].value }; });
+  }
+  $('apply').onclick = () => { setLyrics(readTable()); };
+  $('dl').onclick = () => {
+    const arr = readTable().sort((a, b) => a.t - b.t);
+    const txt = 'window.LYRICS = ' + JSON.stringify(arr, null, 2) + ';\n';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/javascript' })); a.download = 'lyrics.js'; a.click();
+  };
+  buildTable();
+}
+</script>
+</body>
+</html>

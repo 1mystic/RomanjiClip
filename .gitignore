@@ -1,0 +1,6 @@
+node_modules/
+*.mp4
+*_part*.mp4
+out_stills/
+*.log
+.DS_Store

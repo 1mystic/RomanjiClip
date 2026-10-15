@@ -258,13 +258,19 @@ code{background:#1b1530;border-radius:5px;padding:1px 5px;font-size:11px}
 #inspector .pane::-webkit-scrollbar-thumb,#tablewrap::-webkit-scrollbar-thumb{background:transparent;border:0;border-radius:6px;min-height:24px}
 #inspector .pane:hover::-webkit-scrollbar-thumb,#tablewrap:hover::-webkit-scrollbar-thumb{background:rgba(255,127,174,.55)}
 #inspector .pane::-webkit-scrollbar-thumb:hover,#tablewrap::-webkit-scrollbar-thumb:hover{background:#ff7fae}
+.wavebox{position:relative;min-width:0}
+.wavebox.drop #wave{outline:2px dashed #ff7fae;outline-offset:-3px}
+#waveload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:9px 18px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#waveload small{font-size:11px;font-weight:600;opacity:.75}
+#waveload:hover{transform:translate(-50%,-50%) scale(1.03)}
+#waveload:active{transform:translate(-50%,-50%) scale(.98)}
 </style>
 </head>
 <body>
 <header id="topbar">
   <span class="brand"><img src="favicon.svg" alt=""> RomanjiClip <small>lyric video studio</small></span>
   <span class="acts">
-    <label class="btn">Load mp3<input id="mp3" type="file" accept="audio/*" hidden></label>
+    <label class="btn">Load audio<input id="mp3" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden></label>
     <label class="btn">Load lyrics<input id="lyf" type="file" accept=".js,.json,.txt" hidden></label>
     <button class="alt" id="syncbtn">⏱ Sync lyrics</button>
     <button class="alt" id="fs">⛶ Fullscreen</button>
@@ -386,7 +392,9 @@ code{background:#1b1530;border-radius:5px;padding:1px 5px;font-size:11px}
     <button id="imgfit" class="primary" title="Give every image an equal slot covering the whole audio track" disabled>⇔ Auto-fit to audio</button>
     <button class="alt" id="imgdl">⬇ stills.js</button></div>
   <div class="trk"><div class="th"></div><canvas id="ruler"></canvas></div>
-  <div class="trk"><div class="th"><b>♪ Audio</b><small id="fname">no audio loaded</small></div><canvas id="wave" height="96"></canvas></div>
+  <div class="trk"><div class="th"><b>♪ Audio</b><small id="fname">no audio loaded</small></div>
+    <div class="wavebox"><canvas id="wave" height="96"></canvas>
+      <button id="waveload" class="primary" title="Choose an audio file (or drop one here)"><span class="wl-ico">♪</span> Load audio <small>or drop a file here</small></button></div></div>
   <div class="trk"><div class="th"><b>🖼 Images</b><small id="imgcount"></small></div>
     <div id="imglane"><div id="imgplay"></div></div></div>
   <div class="trk"><div class="th"><b>Aa Lyrics</b><small id="lycount"></small></div><canvas id="lylane"></canvas></div>
@@ -840,14 +848,22 @@ if (!RENDER) {
   play.onclick = () => { AUD.paused ? AUD.play() : AUD.pause(); };
   AUD.onplay = () => play.textContent = '❚❚ Pause'; AUD.onpause = () => play.textContent = '▶ Play';
   seek.oninput = () => { AUD.currentTime = +seek.value; };
-  $('mp3').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
+  const isAudioFile = f => f && (f.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|oga|flac|aac|opus)$/i.test(f.name));
+  async function loadAudioFile(f) {
+    if (!isAudioFile(f)) { alert('That does not look like an audio file (mp3, wav, m4a, ogg, flac, aac).'); return; }
     if (AUD.src.startsWith('blob:')) URL.revokeObjectURL(AUD.src);
     AUD.src = URL.createObjectURL(f);
     $('fname').textContent = '♪ ' + f.name;
     try { await buildPeaks(await f.arrayBuffer()); } catch (err) { PEAKS_READY = false; }
     if (typeof refreshLane === 'function') refreshLane();
-  };
+  }
+  $('mp3').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadAudioFile(f); };
+  $('waveload').onclick = () => $('mp3').click();
+  const hasAudio = () => PEAKS_READY || (isFinite(AUD.duration) && AUD.duration > 0);
+  const wbox = document.querySelector('.wavebox');
+  ['dragenter', 'dragover'].forEach(ev => wbox.addEventListener(ev, e => { e.preventDefault(); wbox.classList.add('drop'); }));
+  ['dragleave', 'drop'].forEach(ev => wbox.addEventListener(ev, () => wbox.classList.remove('drop')));
+  wbox.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) loadAudioFile(f); });
   $('lyf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const s = await f.text(); loadLyricsText(s); };
   $('fs').onclick = () => cv.requestFullscreen && cv.requestFullscreen();
 
@@ -1106,13 +1122,7 @@ if (!RENDER) {
     // playhead
     wctx.fillStyle = '#fff';
     wctx.fillRect(pr * W - 1, 0, 2, H);
-    if (!PEAKS_READY) {
-      wctx.fillStyle = 'rgba(255,255,255,0.65)';
-      wctx.font = `${Math.round(H * 0.22)}px Nunito, sans-serif`;
-      wctx.textAlign = 'center';
-      wctx.fillText('Load an mp3 to see the waveform', W / 2, mid + 4);
-      wctx.textAlign = 'left';
-    }
+    $('waveload').hidden = hasAudio();
   }
   let scrubbing = false;
   function waveSeek(e) {
@@ -1120,7 +1130,7 @@ if (!RENDER) {
     const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     if (isFinite(DUR) && DUR > 0) AUD.currentTime = ratio * DUR;
   }
-  wave.addEventListener('pointerdown', e => { scrubbing = true; wave.setPointerCapture(e.pointerId); waveSeek(e); });
+  wave.addEventListener('pointerdown', e => { if (!hasAudio()) { $('mp3').click(); return; } scrubbing = true; wave.setPointerCapture(e.pointerId); waveSeek(e); });
   wave.addEventListener('pointermove', e => { if (scrubbing) waveSeek(e); });
   wave.addEventListener('pointerup', () => scrubbing = false);
   wave.addEventListener('pointercancel', () => scrubbing = false);

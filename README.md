@@ -6,7 +6,7 @@ Make kawaii Japanese lyric videos in the browser: animated stage canvas, transpo
 
 Shipped:
 - Stage canvas preview (animated scenes + film stills, karaoke sweep on romaji + English lines)
-- Audio file loading with waveform spike timeline, click/drag seek, transport bar (play/seek/fullscreen)
+- Audio loading from the top bar, a **Load audio** button inside the empty audio track, clicking the empty track, or dragging a file onto it; waveform spike timeline, click/drag seek, transport bar (play/seek/fullscreen)
 - Image/slide track synced to the timeline (built-in stills + uploads, drag blocks to move, start/end editor, stills.js exporter)
 - Auto-fit: one click gives every image on the track an equal, back-to-back slot covering the whole audio length (with Undo)
 - Tap-to-sync lyrics (Space = tap, Backspace = undo) + per-line timings table (edit start AND end times, click a row to pause + seek for fine-tuning, ▶ per-row preview, Apply to preview, download lyrics.js)
@@ -24,7 +24,7 @@ Coming:
 ## Quick-start workflow
 
 1. Open `index.html` in Chrome (double-click works; use `python3 -m http.server` if you want stills.js export).
-2. Click **Load mp3** and pick your song (waveform appears; click/drag to seek).
+2. Click **Load audio** (top bar or the audio track) or drop a file onto the track (waveform appears; click/drag to seek).
 3. Click **Sync lyrics**, paste lines as `romaji | English` (or romaji in box 1, English in box 2).
 4. Click **Start tapping**, then press **Space** (or TAP) as each line begins; **Backspace** undoes.
 5. Fine-tune start/end times in the timings table (click a row to pause + jump there, ▶ previews the line), press **Apply** to refresh the preview.

@@ -19,7 +19,7 @@ body.render{background:#000;overflow:hidden}
 #stage{display:flex;justify-content:center;padding:0}
 canvas{display:block;width:min(100%,calc((100vh - 150px)*16/9));aspect-ratio:16/9;border-radius:14px;box-shadow:0 10px 40px #0008;background:#000}
 body.render #stage{padding:0}body.render canvas{width:100vw;height:100vh;border-radius:0;box-shadow:none}
-body.render #app{display:block;padding:0}body.render #bar,body.render #sync,body.render #theme,body.render #tlwrap,body.render #imgwrap{display:none!important}
+body.render #app{display:block;padding:0}body.render #bar,body.render #sync,body.render #theme,body.render #tlwrap,body.render #imgwrap,body.render #expwrap{display:none!important}
 #bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0 0}
 button,label.btn{font:inherit;border:0;border-radius:999px;padding:9px 16px;background:#ff9cc2;color:#4a2a52;cursor:pointer}
 button:hover,label.btn:hover{background:#ffb3d1}button.alt,label.btn{background:#cdbbff}
@@ -77,7 +77,7 @@ input[type=number]{border:1px solid #cdbbff;border-radius:6px;padding:4px 6px;fo
 #from,#lat{width:70px}
 #tlhead,#imghead{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.9;margin-bottom:6px}
 #synchead h3{font-size:15px;letter-spacing:.02em;margin:.2em 0 .4em}
-#tlhint,#imgwrap #tlhint{font-size:11px;opacity:.6;margin-top:6px;text-transform:none;letter-spacing:0}
+#tlhint,.tlhint{font-size:11px;opacity:.6;margin-top:6px;text-transform:none;letter-spacing:0}
 #sync small{font-size:12px;line-height:1.5}
 html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
 #sync{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
@@ -103,6 +103,11 @@ html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
 #theme .swatch.sel{outline:3px solid #ff4f93;outline-offset:1px;box-shadow:0 0 0 5px #ff4f9366}
 #theme .swatch .dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #ffffff88}
 #theme{grid-column:2}
+#expwrap{margin-top:10px;background:#241b39;border:1px solid #ffffff1c;border-radius:14px;padding:10px 12px}
+#exphead{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.9;margin-bottom:6px}
+#expwrap .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:12px}
+#expwrap .row button{padding:6px 12px;font-size:12px}
+#exprec.rec{background:#ff5f6e;color:#fff}
 @media(max-width:900px){#app{display:block;padding:10px}#preview{position:static}#sync{max-height:none;margin-top:14px}#theme{grid-column:auto;max-height:none;margin-top:14px}}
 </style>
 </head>
@@ -118,6 +123,7 @@ html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
   <label class="btn">Load lyrics<input id="lyf" type="file" accept=".js,.json,.txt" hidden></label>
   <button class="alt" id="syncbtn">⏱ Sync lyrics</button>
   <button class="alt" id="themebtn">🎨 Theme</button>
+  <button class="alt" id="expbtn">⬇ Export</button>
   <button class="alt" id="fs">⛶ Fullscreen</button>
 </div>
 <div id="tlwrap">
@@ -142,7 +148,13 @@ html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
         <button id="imgsetE">Set end = now</button><button id="imgdel">Delete</button></div>
     </div>
   </div>
-  <div id="tlhint">Dashed = built-in stills (from stills.js) · solid = your uploads · drag a block to move it, click empty lane to seek. Session images preview on stage; use ⬇ stills.js + copy files into stills/ for MP4 render.</div>
+  <div class="tlhint">Dashed = built-in stills (from stills.js) · solid = your uploads · drag a block to move it, click empty lane to seek. Session images preview on stage; use ⬇ stills.js + copy files into stills/ for MP4 render.</div>
+</div>
+<div id="expwrap" hidden>
+  <div id="exphead"><span>⬇ Export video</span><span id="expstat">ready</span></div>
+  <div class="row"><button id="exprec">● Record webm</button><button id="expstop" disabled>Stop</button>
+    <span id="expprog"></span></div>
+  <div class="tlhint">Records the stage in realtime (1080p video + song audio) and downloads a .webm. Keep this tab visible while recording. For full-quality MP4, use the render links + <b>node render.mjs</b>.</div>
 </div>
 </section>
 
@@ -245,8 +257,8 @@ const FONTSETS = [
 ];
 const TPLNAMES = ['scallop', 'minimal', 'neon', 'paper'];
 let themeState = { pal:'Sakura', font:'Marshmallow', tpl:'scallop' };
-let TH = PALETTES[0];
-function setPalette(name) { TH = PALETTES.find(p => p.name === name) || PALETTES[0]; themeState.pal = TH.name; }
+let PAL = PALETTES[0];
+function setPalette(name) { PAL = PALETTES.find(p => p.name === name) || PALETTES[0]; themeState.pal = PAL.name; }
 function setFont(name) { const f = FONTSETS.find(f => f.name === name) || FONTSETS[0]; themeState.font = f.name; FR = f.fr; NU = f.nu; WR = f.wr; WE = f.we; LY.forEach(l => { l._lay = 0; }); }
 function setTemplate(name) { themeState.tpl = TPLNAMES.includes(name) ? name : TPLNAMES[0]; }
 function getTheme() { return { ...themeState }; }
@@ -302,10 +314,10 @@ function drawLine(c, l, t, alpha, dy, pop) {
   const cx = 960, topY = 44 + (224 - tot) / 2 + 2;
   const p = clamp((t - l.t) / (l.end - l.t - 0.05)), fit = Math.min(1, 188 / tot);
   c.save(); c.globalAlpha = alpha; c.translate(cx, 156 + dy); c.scale(pop * fit, pop * fit); c.translate(-cx, -156);
-  const edge = drawSweep(c, R, cx, topY, p, FR, TH.rBase, TH.rFill, TH.edge, WR);
-  const e2 = drawSweep(c, E, cx, topY + hR + gap, p, NU, TH.eBase, TH.eFill, TH.edge, WE);
+  const edge = drawSweep(c, R, cx, topY, p, FR, PAL.rBase, PAL.rFill, PAL.edge, WR);
+  const e2 = drawSweep(c, E, cx, topY + hR + gap, p, NU, PAL.eBase, PAL.eFill, PAL.edge, WE);
   c.restore();
-  if (edge && alpha > 0.5) { c.save(); c.globalAlpha = alpha; c.fillStyle = TH.star; star4(c, edge.x, edge.y + dy, 14 + 4 * Math.sin(t * 14), t * 3); c.fill(); c.restore(); }
+  if (edge && alpha > 0.5) { c.save(); c.globalAlpha = alpha; c.fillStyle = PAL.star; star4(c, edge.x, edge.y + dy, 14 + 4 * Math.sin(t * 14), t * 3); c.fill(); c.restore(); }
 }
 function scallopRow(c, y, r, step, col, off = 0) { c.fillStyle = col; c.beginPath(); for (let x = -r + off; x < TW + r; x += step) circ(c, x, y, r); c.fill(); }
 function lyricBlock(c, t) {
@@ -317,60 +329,60 @@ function lyricBlock(c, t) {
     if (idx > 0 && since < 0.4) { const pl = LY[idx - 1]; drawLine(c, pl, pl.end, 1 - since / 0.4, -22 * (since / 0.4), 1); }
     drawLine(c, cur, t, clamp(since / 0.25) * fadeOut, (1 - ease(clamp(since / 0.45))) * 22, pop);
   } else {
-    const cols = [TH.prog[0], TH.prog[1], '#7fd6c4'];
+    const cols = [PAL.prog[0], PAL.prog[1], '#7fd6c4'];
     cols.forEach((col, i) => { c.fillStyle = col; c.beginPath(); circ(c, 900 + i * 60, 160 - Math.abs(Math.sin(t * 4 + i * 0.7)) * 26, 13); c.fill(); });
     mochi(c, 1090, 190, 26, t);
   }
 }
 function progCard(c, t, D) {
   const px0 = 90, px1 = 1830, pr = clamp(t / D), by = 306;
-  c.fillStyle = TH.progBg; c.beginPath(); c.roundRect(px0, by - 6, px1 - px0, 12, 6); c.fill();
-  c.fillStyle = grad(c, px0, 0, px1, 0, [[0, TH.prog[0]], [1, TH.prog[1]]]); c.beginPath(); c.roundRect(px0, by - 6, Math.max(12, (px1 - px0) * pr), 12, 6); c.fill();
+  c.fillStyle = PAL.progBg; c.beginPath(); c.roundRect(px0, by - 6, px1 - px0, 12, 6); c.fill();
+  c.fillStyle = grad(c, px0, 0, px1, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.beginPath(); c.roundRect(px0, by - 6, Math.max(12, (px1 - px0) * pr), 12, 6); c.fill();
   mochi(c, px0 + (px1 - px0) * pr, by - 4, 15, t * 1.6);
-  c.font = `${WE} 15px ${NU}`; c.fillStyle = TH.time; c.textAlign = 'left'; c.fillText(fmt(t), px0, 322); c.textAlign = 'right'; c.fillText(fmt(D), px1, 322); c.textAlign = 'left';
+  c.font = `${WE} 15px ${NU}`; c.fillStyle = PAL.time; c.textAlign = 'left'; c.fillText(fmt(t), px0, 322); c.textAlign = 'right'; c.fillText(fmt(D), px1, 322); c.textAlign = 'left';
 }
 function progLine(c, t, D, glowOn) {
   const px0 = 90, px1 = 1830, pr = clamp(t / D), by = 298;
-  c.save(); if (glowOn) { c.shadowColor = TH.prog[1]; c.shadowBlur = 16; }
+  c.save(); if (glowOn) { c.shadowColor = PAL.prog[1]; c.shadowBlur = 16; }
   c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(px0, by, px1 - px0, 4);
-  c.fillStyle = grad(c, px0, 0, px1, 0, [[0, TH.prog[0]], [1, TH.prog[1]]]); c.fillRect(px0, by, (px1 - px0) * pr, 4); c.restore();
-  c.font = `${WE} 15px ${NU}`; c.fillStyle = TH.time; c.textAlign = 'left'; c.fillText(fmt(t), px0, 320); c.textAlign = 'right'; c.fillText(fmt(D), px1, 320); c.textAlign = 'left';
+  c.fillStyle = grad(c, px0, 0, px1, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.fillRect(px0, by, (px1 - px0) * pr, 4); c.restore();
+  c.font = `${WE} 15px ${NU}`; c.fillStyle = PAL.time; c.textAlign = 'left'; c.fillText(fmt(t), px0, 320); c.textAlign = 'right'; c.fillText(fmt(D), px1, 320); c.textAlign = 'left';
 }
 function tplScallop(c, t, D) {
-  c.fillStyle = grad(c, 0, 0, 0, PH, [[0, TH.panel[0]], [1, TH.panel[1]]]); c.fillRect(0, 0, TW, PH);
-  c.fillStyle = TH.dots; c.beginPath();
+  c.fillStyle = grad(c, 0, 0, 0, PH, [[0, PAL.panel[0]], [1, PAL.panel[1]]]); c.fillRect(0, 0, TW, PH);
+  c.fillStyle = PAL.dots; c.beginPath();
   const drift = (t * 14) % 120;
   for (let r = 0; r < 4; r++) for (let x = -120; x < TW + 120; x += 120) circ(c, x + drift + (r % 2) * 60, 20 + r * 90, 9);
   c.fill();
-  c.fillStyle = TH.border; c.fillRect(0, 0, TW, 12);
-  scallopRow(c, 12, 23, 46, TH.border); scallopRow(c, 8, 19, 46, '#fff7fb');
+  c.fillStyle = PAL.border; c.fillRect(0, 0, TW, 12);
+  scallopRow(c, 12, 23, 46, PAL.border); scallopRow(c, 8, 19, 46, '#fff7fb');
   c.save(); c.shadowColor = 'rgba(255,127,174,0.35)'; c.shadowBlur = 26; c.shadowOffsetY = 6;
-  c.fillStyle = TH.card; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.fill(); c.restore();
-  c.strokeStyle = TH.dash; c.lineWidth = 4; c.setLineDash([14, 11]); c.beginPath(); c.roundRect(82, 56, 1756, 200, 30); c.stroke(); c.setLineDash([]);
-  c.strokeStyle = TH.cardEdge; c.lineWidth = 3; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.stroke();
-  c.fillStyle = TH.charm; for (const [x, y, s] of [[70, 44, 16], [1850, 44, 13], [70, 268, 13], [1850, 268, 16]]) { heartPath(c, x, y + 2, s + Math.sin(t * 3 + x) * 1.5); c.fill(); }
-  c.fillStyle = TH.star; star4(c, 120, 36, 11 + Math.sin(t * 4) * 2, t); c.fill(); star4(c, 1800, 276, 11 + Math.cos(t * 4) * 2, -t); c.fill();
+  c.fillStyle = PAL.card; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.fill(); c.restore();
+  c.strokeStyle = PAL.dash; c.lineWidth = 4; c.setLineDash([14, 11]); c.beginPath(); c.roundRect(82, 56, 1756, 200, 30); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = PAL.cardEdge; c.lineWidth = 3; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.stroke();
+  c.fillStyle = PAL.charm; for (const [x, y, s] of [[70, 44, 16], [1850, 44, 13], [70, 268, 13], [1850, 268, 16]]) { heartPath(c, x, y + 2, s + Math.sin(t * 3 + x) * 1.5); c.fill(); }
+  c.fillStyle = PAL.star; star4(c, 120, 36, 11 + Math.sin(t * 4) * 2, t); c.fill(); star4(c, 1800, 276, 11 + Math.cos(t * 4) * 2, -t); c.fill();
   lyricBlock(c, t); progCard(c, t, D);
 }
 function tplMinimal(c, t, D) {
   c.fillStyle = 'rgba(18,10,28,0.78)'; c.fillRect(0, 0, TW, PH);
-  c.fillStyle = grad(c, 0, 0, TW, 0, [[0, TH.prog[0]], [1, TH.prog[1]]]); c.fillRect(0, 0, TW, 4);
+  c.fillStyle = grad(c, 0, 0, TW, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.fillRect(0, 0, TW, 4);
   lyricBlock(c, t); progLine(c, t, D, false);
 }
 function tplNeon(c, t, D) {
   c.fillStyle = grad(c, 0, 0, 0, PH, [[0, '#0d0a1f'], [1, '#2a1b3d']]); c.fillRect(0, 0, TW, PH);
-  c.fillStyle = grad(c, 0, 0, TW, 0, [[0, TH.prog[0]], [1, TH.prog[1]]]); c.fillRect(0, 0, TW, 5);
-  c.save(); c.shadowColor = TH.rFill; c.shadowBlur = 26; lyricBlock(c, t); c.restore();
+  c.fillStyle = grad(c, 0, 0, TW, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.fillRect(0, 0, TW, 5);
+  c.save(); c.shadowColor = PAL.rFill; c.shadowBlur = 26; lyricBlock(c, t); c.restore();
   progLine(c, t, D, true);
 }
 function tplPaper(c, t, D) {
   c.fillStyle = '#fffdf8'; c.fillRect(0, 0, TW, PH);
   c.strokeStyle = 'rgba(120,150,190,0.35)'; c.lineWidth = 2; c.beginPath();
   for (let y = 34; y < PH; y += 36) { c.moveTo(40, y); c.lineTo(TW - 40, y); } c.stroke();
-  c.fillStyle = TH.border; c.fillRect(0, 0, TW, 10);
+  c.fillStyle = PAL.border; c.fillRect(0, 0, TW, 10);
   lyricBlock(c, t); progCard(c, t, D);
-  c.save(); c.globalAlpha = 0.5; c.translate(150, 22); c.rotate(-0.6); c.fillStyle = TH.prog[0]; c.fillRect(-90, -15, 180, 30); c.restore();
-  c.save(); c.globalAlpha = 0.5; c.translate(TW - 150, 22); c.rotate(0.6); c.fillStyle = TH.prog[1]; c.fillRect(-90, -15, 180, 30); c.restore();
+  c.save(); c.globalAlpha = 0.5; c.translate(150, 22); c.rotate(-0.6); c.fillStyle = PAL.prog[0]; c.fillRect(-90, -15, 180, 30); c.restore();
+  c.save(); c.globalAlpha = 0.5; c.translate(TW - 150, 22); c.rotate(0.6); c.fillStyle = PAL.prog[1]; c.fillRect(-90, -15, 180, 30); c.restore();
 }
 function drawBottom(c, t, D) {
   c.save(); c.translate(0, PY);
@@ -394,11 +406,11 @@ function drawOverlay(c, t, D) {
   if (BANNER.show && a > 0.01 && (BANNER.l1 || BANNER.l2 || BANNER.artist)) {
     c.save(); c.globalAlpha = a; c.translate(0, (1 - a) * 16);
     c.fillStyle = 'rgba(255,255,255,0.80)'; c.beginPath(); c.roundRect(360, 190, 1200, 290, 60); c.fill();
-    c.strokeStyle = TH.dash; c.lineWidth = 5; c.setLineDash([16, 12]); c.beginPath(); c.roundRect(378, 208, 1164, 254, 46); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = PAL.dash; c.lineWidth = 5; c.setLineDash([16, 12]); c.beginPath(); c.roundRect(378, 208, 1164, 254, 46); c.stroke(); c.setLineDash([]);
     c.textAlign = 'center'; c.lineJoin = 'round';
     const lines = [];
-    if (BANNER.l1) lines.push({ t: BANNER.l1, col: TH.rFill });
-    if (BANNER.l2) lines.push({ t: BANNER.l2, col: TH.rBase });
+    if (BANNER.l1) lines.push({ t: BANNER.l1, col: PAL.rFill });
+    if (BANNER.l2) lines.push({ t: BANNER.l2, col: PAL.rBase });
     const y0 = lines.length > 1 ? 306 : 350;
     lines.forEach((L, i) => {
       let fs = 86;
@@ -408,18 +420,18 @@ function drawOverlay(c, t, D) {
       c.fillStyle = L.col; c.fillText(L.t, 960, y0 + i * 90);
     });
     if (BANNER.artist) {
-      c.font = `${WE} 36px ${NU}`; c.fillStyle = TH.eBase;
+      c.font = `${WE} 36px ${NU}`; c.fillStyle = PAL.eBase;
       c.fillText(BANNER.artist, 960, y0 + lines.length * 90 - 42);
     }
-    c.fillStyle = TH.star; star4(c, 420, 250, 22, t); c.fill(); star4(c, 1500, 420, 18, -t); c.fill();
-    c.fillStyle = TH.charm; heartPath(c, 1480, 250, 18); c.fill(); heartPath(c, 440, 430, 15); c.fill();
+    c.fillStyle = PAL.star; star4(c, 420, 250, 22, t); c.fill(); star4(c, 1500, 420, 18, -t); c.fill();
+    c.fillStyle = PAL.charm; heartPath(c, 1480, 250, 18); c.fill(); heartPath(c, 440, 430, 15); c.fill();
     c.restore(); c.textAlign = 'left';
   }
   const b = ease(clamp((t - (D - 9)) / 1.5)); // closing card
   if (b > 0.01) {
     c.save(); c.globalAlpha = b; c.textAlign = 'center'; c.lineJoin = 'round';
-    c.font = `${WR} 70px ${FR}`; c.strokeStyle = '#fff'; c.lineWidth = 14; c.strokeText('thank you for listening', 960, 360); c.fillStyle = TH.rFill; c.fillText('thank you for listening', 960, 360);
-    c.fillStyle = TH.charm; heartPath(c, 960, 420, 26 + Math.sin(t * 4) * 3); c.fill();
+    c.font = `${WR} 70px ${FR}`; c.strokeStyle = '#fff'; c.lineWidth = 14; c.strokeText('thank you for listening', 960, 360); c.fillStyle = PAL.rFill; c.fillText('thank you for listening', 960, 360);
+    c.fillStyle = PAL.charm; heartPath(c, 960, 420, 26 + Math.sin(t * 4) * 3); c.fill();
     c.restore(); c.textAlign = 'left';
   }
 }
@@ -778,6 +790,60 @@ if (!RENDER) {
   };
   renderLane();
   function updateLanePlay(t) { imgplay.style.left = (100 * (t / (DUR || 1))) + '%'; }
+
+  /* ----- one-click export: realtime 1080p webm (video + song audio) ----- */
+  let XREC = null, XCH = [], XSRC = null, XAC = null, XADEST = null, XSIZE = null;
+  function exportAudioTracks() {
+    try {
+      XAC = XAC || new (window.AudioContext || window.webkitAudioContext)();
+      if (!XSRC) {
+        XSRC = XAC.createMediaElementSource(AUD);
+        XSRC.connect(XAC.destination);
+        XADEST = XAC.createMediaStreamDestination();
+        XSRC.connect(XADEST);
+      }
+      if (XAC.state === 'suspended') XAC.resume();
+      return XADEST ? XADEST.stream.getAudioTracks() : [];
+    } catch (err) { return []; }
+  }
+  $('expbtn').onclick = () => { const b = $('expwrap'); b.hidden = !b.hidden; };
+  $('exprec').onclick = async () => {
+    if (!window.MediaRecorder || !cv.captureStream) { alert('Recording is not supported in this browser — use Chrome/Edge.'); return; }
+    if (XREC && XREC.state !== 'inactive') return;
+    XCH = [];
+    XSIZE = [cv.width, cv.height];
+    cv.width = 1920; cv.height = 1080; // capture at 1080p; CSS keeps display size
+    const tracks = [...cv.captureStream(30).getVideoTracks(), ...exportAudioTracks()];
+    if (!tracks.length) { alert('Nothing to record.'); return; }
+    const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+      .find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
+    try {
+      XREC = new MediaRecorder(new MediaStream(tracks),
+        mime ? { mimeType: mime, videoBitsPerSecond: 10_000_000 } : undefined);
+    } catch (err) { alert('Could not start the recorder.'); return; }
+    XREC.ondataavailable = e => { if (e.data && e.data.size) XCH.push(e.data); };
+    XREC.onstop = () => {
+      if (XSIZE) { cv.width = XSIZE[0]; cv.height = XSIZE[1]; XSIZE = null; }
+      $('exprec').disabled = false; $('exprec').classList.remove('rec'); $('expstop').disabled = true;
+      if (!XCH.length) { $('expstat').textContent = 'nothing recorded'; return; }
+      $('expstat').textContent = 'done — downloading';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(XCH, { type: XREC.mimeType || 'video/webm' }));
+      a.download = 'romanji-clip.webm'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      $('expprog').textContent = '';
+    };
+    AUD.currentTime = 0;
+    try { await AUD.play(); } catch (err) { /* no audio loaded: video-only until Stop */ }
+    XREC.start(1000);
+    $('exprec').disabled = true; $('exprec').classList.add('rec'); $('expstop').disabled = false;
+    $('expstat').textContent = 'recording…';
+  };
+  $('expstop').onclick = () => { if (XREC && XREC.state !== 'inactive') XREC.stop(); AUD.pause(); };
+  AUD.addEventListener('ended', () => { if (XREC && XREC.state !== 'inactive') XREC.stop(); });
+  AUD.addEventListener('timeupdate', () => {
+    if (XREC && XREC.state !== 'inactive') $('expprog').textContent = fmt(AUD.currentTime || 0) + ' / ' + fmt(DUR);
+  });
 
   (function loop() { if (ready) { const t = AUD.currentTime || 0; draw(t); drawWave(t); updateLanePlay(t); updateSyncPlayback(t); if (document.activeElement !== seek) seek.value = t; tl.textContent = fmt(t) + ' / ' + fmt(DUR); const wt = $('wtime'); if (wt) wt.textContent = fmt(t) + ' / ' + fmt(DUR); } requestAnimationFrame(loop); })();
 

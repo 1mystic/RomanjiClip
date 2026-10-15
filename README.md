@@ -11,10 +11,11 @@ Shipped:
 - Tap-to-sync lyrics (Space = tap, Backspace = undo) + per-line timings table (edit start AND end times, click a row to pause + seek for fine-tuning, ▶ per-row preview, Apply to preview, download lyrics.js)
 - Editable title banner (title lines, artist, start/duration, show/hide) with render-link export via URL params
 - Theme studio (🎨 Theme): 4 lyric-panel templates (scallop, minimal, neon, paper), 8 color palettes, 4 font sets — permute freely; Sakura · Marshmallow · scallop defaults always kept; render-link export via URL params
+- One-click export (⬇ Export): realtime 1080p `.webm` with song audio, recorded in the browser
 - Load lyrics from .js/.json/.txt; `romaji | English` paste format with section-tag/junk stripping
 
 Coming:
-- One-click MP4 export from the UI (headless pipeline already exists via `node render.mjs`)
+- Full-quality MP4 from the UI (headless pipeline already exists via `node render.mjs`)
 
 ## Quick-start workflow
 
@@ -26,8 +27,9 @@ Coming:
 6. Set the title banner (✎ Title banner at the top of the panel): title, artist, start/duration.
 6. Add images with **+ Add images** on the image track; drag blocks to move, edit start/end in the clip editor.
 7. Preview on the stage canvas; click **Download lyrics.js** and **stills.js** to save your work.
+8. Export: **⬇ Export → ● Record webm** captures the stage in realtime (1080p + song audio) as a downloadable `.webm` — keep the tab visible while it records.
 
-## MP4 render
+## MP4 render (full quality)
 
 ```
 npm install

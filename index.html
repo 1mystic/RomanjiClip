@@ -17,9 +17,8 @@ body.render{background:#000;overflow:hidden}
 #app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,.85fr);gap:16px;max-width:1500px;margin:0 auto;padding:16px}
 #preview{min-width:0;position:sticky;top:16px;align-self:start}
 #stage{display:flex;justify-content:center;padding:0}
-canvas{display:block;width:min(100%,calc((100vh - 150px)*16/9));aspect-ratio:16/9;border-radius:14px;box-shadow:0 10px 40px #0008;background:#000}
-body.render #stage{padding:0}body.render canvas{width:100vw;height:100vh;border-radius:0;box-shadow:none}
-body.render #app{display:block;padding:0}body.render #bar,body.render #sync,body.render #theme,body.render #tlwrap,body.render #imgwrap,body.render #expwrap{display:none!important}
+body.render #stage{width:100vw;height:100vh;border:0;border-radius:0;box-shadow:none;min-width:0}
+body.render #app{display:block;padding:0}body.render #topbar,body.render #inspector,body.render #timeline,body.render #errbar{display:none!important}
 #bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0 0}
 button,label.btn{font:inherit;border:0;border-radius:999px;padding:9px 16px;background:#ff9cc2;color:#4a2a52;cursor:pointer}
 button:hover,label.btn:hover{background:#ffb3d1}button.alt,label.btn{background:#cdbbff}
@@ -109,34 +108,180 @@ html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
 #expwrap .row button{padding:6px 12px;font-size:12px}
 #exprec.rec{background:#ff5f6e;color:#fff}
 @media(max-width:900px){#app{display:block;padding:10px}#preview{position:static}#sync{max-height:none;margin-top:14px}#theme{grid-column:auto;max-height:none;margin-top:14px}}
+/* ---- pro editor layout ---- */
+[hidden]{display:none!important}
+#c{display:block;width:100%;height:100%;border-radius:0;box-shadow:none;aspect-ratio:auto}
+body.render #c{width:100vw;height:100vh}
+body{background:radial-gradient(1200px 600px at 15% -10%,#3a2d5e 0%,transparent 60%),radial-gradient(1000px 500px at 110% 10%,#4a2a5e 0%,transparent 55%),var(--bg)}
+#topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:9px 18px;background:#1b1530f2;border-bottom:1px solid #ffffff14;backdrop-filter:blur(8px)}
+#topbar .brand{display:flex;align-items:center;gap:10px;font-size:15px;white-space:nowrap}
+#topbar .brand img{width:26px;height:26px}
+#topbar .brand small{opacity:.5;font-size:11px;font-weight:600}
+#topbar .acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#topbar .acts .btn,#topbar .acts button{padding:7px 14px;font-size:12px}
+#errbar{padding:8px 18px;color:#ffd7e0;background:#5a1f2e;border-bottom:1px solid #ff7fae55;font-size:13px}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto 1fr;gap:14px;max-width:1700px;margin:0 auto;padding:14px 18px 24px;align-items:start}
+#preview{position:static;min-width:0;grid-column:1;grid-row:1}
+#stage{width:min(100%,calc((100vh - 500px)*16/9));min-width:min(100%,480px);margin:0 auto;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px #0009;border:1px solid #ffffff14}
+#bar{display:flex;gap:12px;align-items:center;flex-wrap:nowrap;margin-top:10px;padding:8px 12px;background:#1b1530;border:1px solid #ffffff12;border-radius:12px}
+#bar #time{min-width:92px;text-align:center;font-size:13px}
+button.primary{background:#ff7fae;color:#3a1b44}
+button.primary:hover{background:#ff93bb}
+#inspector{min-width:0;grid-column:2;grid-row:1/3;position:sticky;top:62px}
+#tabbar{display:flex;gap:4px;padding:4px;background:#1b1530;border:1px solid #ffffff12;border-radius:12px;margin-bottom:10px}
+button.tab{flex:1;background:transparent;color:#cfc2e8;border-radius:9px;padding:8px 0;font-size:13px}
+button.tab:hover{background:#2c2547}
+button.tab.sel{background:#ff9cc2;color:#4a2a52}
+#inspector .pane{min-width:0;max-height:calc(100vh - 150px);min-height:380px;overflow:auto;padding:16px;margin:0;background:#2c2347;border:1px solid #ffffff14;border-radius:14px;box-shadow:0 12px 30px #17102655;grid-column:auto}
+#inspector .pane h3{margin:0 0 4px;font-size:16px}
+.pane small,.muted{opacity:.75;font-weight:600;font-size:12px;line-height:1.5}
+.grp{margin:12px 0;padding:12px;background:#241b39;border:1px solid #ffffff12;border-radius:12px}
+.grp .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:8px}
+.grp input[type=text]{display:block;width:100%;margin:6px 0 0;border:1px solid #cdbbff;border-radius:8px;background:#fff8fb;color:#4a2a52;padding:7px 9px;font:600 13px Nunito,sans-serif}
+.pane .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:12px}
+.pane .row button,.pane .row label.btn{padding:6px 12px;font-size:12px}
+.pane label.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .swatch{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;font-size:12px;border-radius:999px;background:#cdbbff}
+.chips .swatch.sel{outline:3px solid #ff4f93;outline-offset:1px;box-shadow:0 0 0 5px #ff4f9366;background:#ff9cc2}
+.chips .swatch .dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #ffffff88}
+select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px solid #cdbbff;border-radius:6px;padding:4px 6px}
+#exphead{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin:10px 0}
+#sync{scrollbar-width:thin}
+#synchead small:last-child{text-align:right;white-space:nowrap}
+#synchead{align-items:flex-start}
+#sync textarea{height:110px}
+#tablewrap{height:min(34vh,330px)}
+#tbl td:first-child{white-space:nowrap}
+#tbl td input.t{width:64px}
+#tbl td input:not(.t){min-width:90px}
+#tbl button.pv{margin-left:4px}
+#timeline{grid-column:1;grid-row:2;min-width:0;background:#1b1530;border:1px solid #ffffff12;border-radius:14px;padding:10px 12px 8px}
+#timeline #tlhead{display:flex;align-items:center;gap:10px;margin:0 0 8px;opacity:1}
+#timeline #tlhead .sp{flex:1}
+#timeline #tlhead .ttl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+#timeline #tlhead button,#timeline #tlhead label.btn{padding:5px 12px;font-size:12px}
+.trk{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;align-items:stretch;margin-bottom:5px}
+.trk .th{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 8px;background:#241b39;border-radius:8px;font-size:12px;min-width:0}
+.trk .th small{opacity:.6;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ruler{display:block;width:100%;height:22px;background:#171026;border-radius:6px;cursor:pointer}
+#wave{display:block;width:100%;height:96px;border-radius:8px;background:#171026;cursor:pointer;touch-action:none}
+#lylane{display:block;width:100%;height:34px;border-radius:8px;background:#171026;cursor:pointer}
+#imglane{height:72px}
+#imglane .clip{top:7px;bottom:7px}
+#imgedit{margin:8px 0 4px 128px}
+#timeline .tlhint{margin:6px 0 0 128px;font-size:11px;opacity:.55;font-weight:600}
+@media(max-width:1000px){#app{display:block;padding:10px}#inspector{position:static}#timeline{margin-top:14px}#topbar{flex-wrap:wrap}#stage{width:100%}#inspector{margin:14px 0}#inspector .pane{max-height:none}.trk{grid-template-columns:80px minmax(0,1fr)}#imgedit,#timeline .tlhint{margin-left:0}}
 </style>
 </head>
 <body>
+<header id="topbar">
+  <span class="brand"><img src="favicon.svg" alt=""> RomanjiClip <small>lyric video studio</small></span>
+  <span class="acts">
+    <label class="btn">Load mp3<input id="mp3" type="file" accept="audio/*" hidden></label>
+    <label class="btn">Load lyrics<input id="lyf" type="file" accept=".js,.json,.txt" hidden></label>
+    <button class="alt" id="syncbtn">⏱ Sync lyrics</button>
+    <button class="alt" id="fs">⛶ Fullscreen</button>
+  </span>
+</header>
+<div id="errbar" hidden></div>
 <div id="app">
 <section id="preview">
-<div id="stage"><canvas id="c" width="1280" height="720"></canvas></div>
-<div id="bar">
-  <button id="play">▶ Play</button>
-  <input id="seek" type="range" min="0" max="334" step="0.05" value="0">
-  <span id="time">0:00 / 0:00</span>
-  <label class="btn">Load mp3<input id="mp3" type="file" accept="audio/*" hidden></label>
-  <label class="btn">Load lyrics<input id="lyf" type="file" accept=".js,.json,.txt" hidden></label>
-  <button class="alt" id="syncbtn">⏱ Sync lyrics</button>
-  <button class="alt" id="themebtn">🎨 Theme</button>
-  <button class="alt" id="expbtn">⬇ Export</button>
-  <button class="alt" id="fs">⛶ Fullscreen</button>
-</div>
-<div id="tlwrap">
-  <div id="tlhead"><span class="fname" id="fname">♪ no audio loaded</span><span id="wtime">0:00 / 0:00</span></div>
-  <canvas id="wave" height="72"></canvas>
-  <div id="tlhint">Click / drag on the waveform to seek. Load an mp3 to see its spikes.</div>
-</div>
-<div id="imgwrap">
-  <div id="imghead"><span>🖼 Image track</span><span class="sp"></span><span id="imgcount"></span>
-    <label class="btn">+ Add images<input id="imgadd" type="file" accept="image/*" multiple hidden></label>
-    <button class="alt" id="imgdl">⬇ stills.js</button>
+  <div id="stage"><canvas id="c" width="1280" height="720"></canvas></div>
+  <div id="bar">
+    <button id="play" class="primary">▶ Play</button>
+    <span id="time">0:00 / 0:00</span>
+    <input id="seek" type="range" min="0" max="334" step="0.05" value="0">
   </div>
-  <div id="imglane"><div id="imgplay"></div></div>
+</section>
+
+<aside id="inspector">
+  <nav id="tabbar">
+    <button class="tab sel" data-tab="sync">Lyrics</button>
+    <button class="tab" data-tab="bannerPane">Banner</button>
+    <button class="tab" data-tab="theme">Theme</button>
+    <button class="tab" data-tab="expwrap">Export</button>
+  </nav>
+
+  <div id="sync" class="pane">
+    <div id="synchead"><div><h3>Tap-to-sync lyrics</h3><small>Keep this panel open while the preview plays.</small></div><small>Space = stamp<br>Backspace = undo</small></div>
+    <small>Paste one line per row as <b>romaji | English</b>. Press “Start”, then tap <b>Space</b> (or the big button) the moment each line begins.</small>
+    <div id="playline"><b>Current playback</b><span>—</span></div>
+    <textarea id="paste" placeholder="romaji line | English line&#10;romaji line | English line"></textarea>
+    <small>Or paste romaji above and English here (paired line by line). Section tags like [Chorus] and link junk are stripped.</small>
+    <textarea id="paste2" placeholder="English lines (optional, one per romaji line)"></textarea>
+    <div class="row">
+      <button id="start" class="primary">▶ Start tapping</button>
+      <label>from <input id="from" type="number" value="0" step="0.5"> s</label>
+      <label>latency <input id="lat" type="number" value="0.12" step="0.02"> s</label>
+      <button id="tap" class="alt">TAP ♡</button>
+      <button id="undo" class="alt">↶ Undo</button>
+    </div>
+    <div id="nowline">—</div>
+    <div class="row"><b>Timings</b> <small>click a row to pause + edit, ▶ previews</small>
+      <button id="apply">Apply</button><button id="dl" class="alt">⬇ lyrics.js</button></div>
+    <div id="tablewrap"><table id="tbl"></table></div>
+  </div>
+
+  <div id="bannerPane" class="pane" hidden>
+    <h3>Title banner</h3>
+    <small>The opening card shown over the stage. Edit text, style and timing, or replace it with your own image/video.</small>
+    <div class="grp">
+      <label class="chk"><input type="checkbox" id="bshow" checked> Show title banner</label>
+      <input type="text" id="bl1" placeholder="Title line 1">
+      <input type="text" id="bl2" placeholder="Title line 2">
+      <input type="text" id="bart" placeholder="Artist (blank to hide)">
+      <div class="row">
+        <label>Style <select id="bstyle"><option value="card">Card</option><option value="ribbon">Ribbon</option><option value="minimal">Minimal</option><option value="glow">Glow</option></select></label>
+        <label>Animation <select id="banim"><option value="fadeup">Fade up</option><option value="zoom">Zoom pop</option><option value="slide">Slide in</option><option value="fade">Fade</option></select></label>
+      </div>
+      <div class="row"><label>start <input id="bstart" type="number" step="0.5" min="0"> s</label>
+        <label>duration <input id="bdur" type="number" step="0.5" min="1"> s</label></div>
+    </div>
+    <div class="grp">
+      <div class="lbl">Custom banner media</div>
+      <div class="row"><label class="btn">Upload image / video<input id="bmedia" type="file" accept="image/*,video/*" hidden></label>
+        <button id="bmediaclear" class="alt" disabled>Remove</button><span id="bmname" class="muted">built-in card only</span></div>
+      <div class="row"><label>Fit <select id="bfit"><option value="cover">Cover</option><option value="contain">Contain</option></select></label>
+        <label>Dim <input id="bdim" type="range" min="0" max="0.8" step="0.05" value="0.25"></label></div>
+      <label class="chk"><input type="checkbox" id="btextover" checked> Show title text over media</label>
+    </div>
+    <div class="grp">
+      <div class="lbl">Closing card</div>
+      <label class="chk"><input type="checkbox" id="bendshow" checked> Show closing card (last 9s)</label>
+      <input type="text" id="bend" placeholder="Closing text">
+    </div>
+    <div class="row"><button id="bprev" class="primary">▶ Preview banner</button><button id="bcopy" class="alt">Copy render link</button></div>
+    <small>Uploaded media is session-only (the render link carries text/style/timing, not files).</small>
+  </div>
+
+  <div id="theme" class="pane" hidden>
+    <h3>Theme studio</h3>
+    <small>Defaults (Sakura · Marshmallow · scallop) are always kept. Mix any template, style, palette and font.</small>
+    <div class="grp"><div class="lbl">Template</div><div id="tplRow" class="chips"></div></div>
+    <div class="grp"><div class="lbl">Variant</div><div id="vrRow" class="chips"></div></div>
+    <div class="grp"><div class="lbl">Palette</div><div id="palRow" class="chips"></div></div>
+    <div class="grp"><div class="lbl">Font</div><div id="fontRow" class="chips"></div></div>
+    <div class="row"><button id="tcopy" class="alt">Copy render link</button></div>
+  </div>
+
+  <div id="expwrap" class="pane" hidden>
+    <h3>Export video</h3>
+    <div id="exphead"><span>Status</span><span id="expstat">ready</span></div>
+    <div class="row"><button id="exprec" class="primary">● Record webm</button><button id="expstop" disabled>■ Stop</button><span id="expprog"></span></div>
+    <small>Records the stage in realtime (1080p video + song audio) and downloads a .webm. Keep this tab visible while recording. For full-quality MP4 use the render links with <b>node render.mjs</b>.</small>
+  </div>
+</aside>
+
+<section id="timeline">
+  <div id="tlhead"><span class="ttl">Timeline</span><span class="sp"></span><span id="wtime">0:00 / 0:00</span>
+    <label class="btn">+ Add images<input id="imgadd" type="file" accept="image/*" multiple hidden></label>
+    <button class="alt" id="imgdl">⬇ stills.js</button></div>
+  <div class="trk"><div class="th"></div><canvas id="ruler"></canvas></div>
+  <div class="trk"><div class="th"><b>♪ Audio</b><small id="fname">no audio loaded</small></div><canvas id="wave" height="96"></canvas></div>
+  <div class="trk"><div class="th"><b>🖼 Images</b><small id="imgcount"></small></div>
+    <div id="imglane"><div id="imgplay"></div></div></div>
+  <div class="trk"><div class="th"><b>Aa Lyrics</b><small id="lycount"></small></div><canvas id="lylane"></canvas></div>
   <div id="imgedit" hidden>
     <img id="imgthumb" alt="">
     <div class="grow">
@@ -144,57 +289,12 @@ html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
       <div class="row"><label>start <input id="imgstart" type="number" step="0.1" min="0"></label>
         <label>end <input id="imgend" type="number" step="0.1" min="0"></label>
         <span id="imgdur"></span></div>
-      <div class="row"><button id="imggo">Go to clip</button><button id="imgsetS">Set start = now</button>
-        <button id="imgsetE">Set end = now</button><button id="imgdel">Delete</button></div>
+      <div class="row"><button id="imggo">Go to clip</button><button id="imgsetS" class="alt">Set start = now</button>
+        <button id="imgsetE" class="alt">Set end = now</button><button id="imgdel">Delete</button></div>
     </div>
   </div>
-  <div class="tlhint">Dashed = built-in stills (from stills.js) · solid = your uploads · drag a block to move it, click empty lane to seek. Session images preview on stage; use ⬇ stills.js + copy files into stills/ for MP4 render.</div>
-</div>
-<div id="expwrap" hidden>
-  <div id="exphead"><span>⬇ Export video</span><span id="expstat">ready</span></div>
-  <div class="row"><button id="exprec">● Record webm</button><button id="expstop" disabled>Stop</button>
-    <span id="expprog"></span></div>
-  <div class="tlhint">Records the stage in realtime (1080p video + song audio) and downloads a .webm. Keep this tab visible while recording. For full-quality MP4, use the render links + <b>node render.mjs</b>.</div>
-</div>
+  <div class="tlhint">Click any track to seek · drag image blocks to move · click a lyric block to jump + pause · dashed = built-in stills, solid = your uploads.</div>
 </section>
-
-<div id="sync" hidden>
-  <details id="bannerBox">
-    <summary>✎ Title banner</summary>
-    <label class="chk"><input type="checkbox" id="bshow" checked> show banner</label>
-    <input type="text" id="bl1" placeholder="Title line 1">
-    <input type="text" id="bl2" placeholder="Title line 2">
-    <input type="text" id="bart" placeholder="Artist (blank to hide)">
-    <div class="row"><label>start <input id="bstart" type="number" step="0.5" min="0"></label>
-      <label>duration <input id="bdur" type="number" step="0.5" min="1"></label>
-      <button id="bprev">Preview</button><button id="bcopy">Copy render link</button></div>
-  </details>
-  <div id="synchead"><div><h3>Tap-to-sync lyrics</h3><small>Keep this panel open while the preview plays.</small></div><small>Space = stamp<br>Backspace = undo</small></div>
-  <small>Paste one line per row as <b>romaji | English</b> (copy both from the lyricstranslate page). Press “Start”, then tap <b>Space</b> (or the big button) the moment each line begins. Backspace undoes the last tap.</small>
-  <div id="playline"><b>Current playback</b><span>—</span></div>
-  <textarea id="paste" placeholder="romaji line | English line&#10;romaji line | English line"></textarea>
-  <small>Optional: or paste the romaji above and the English here (paired line by line — then tidy any rows in the table). Section tags like [Chorus], Genius links and “You might also like” junk are stripped automatically.</small>
-  <textarea id="paste2" placeholder="English lines (optional, one per romaji line)"></textarea>
-  <div class="row">
-    <button id="start">▶ Start tapping</button>
-    <label>from <input id="from" type="number" value="0" step="0.5" style="width:70px"> s</label>
-    <label>tap latency <input id="lat" type="number" value="0.12" step="0.02" style="width:70px"> s</label>
-    <button id="tap" class="alt">TAP ♡</button>
-    <button id="undo" class="alt">↶ Undo</button>
-  </div>
-  <div id="nowline">—</div>
-  <div class="row"><b>Timings</b> <small>(edit any value, press “Apply” to refresh the preview)</small>
-    <button id="apply">Apply</button><button id="dl">⬇ Download lyrics.js</button></div>
-  <div id="tablewrap"><table id="tbl"></table></div>
-</div>
-<div id="theme" hidden>
-  <h3>🎨 Theme studio</h3>
-  <small>Defaults (Sakura · Marshmallow · scallop) are always kept</small>
-  <div class="row"><span class="lbl">Template</span><div id="tplRow"></div></div>
-  <div class="row"><span class="lbl">Palette</span><div id="palRow"></div></div>
-  <div class="row"><span class="lbl">Font</span><div id="fontRow"></div></div>
-  <div class="row"><button id="tcopy">Copy render link</button><small>uploads stay session-only</small></div>
-</div>
 </div>
 <audio id="a" src="song.mp3" preload="auto"></audio>
 
@@ -256,13 +356,15 @@ const FONTSETS = [
   { name:'Mono Retro', fr:'ui-monospace, "Courier New", monospace', nu:'ui-monospace, "Courier New", monospace', wr:700, we:700 },
 ];
 const TPLNAMES = ['scallop', 'minimal', 'neon', 'paper'];
-let themeState = { pal:'Sakura', font:'Marshmallow', tpl:'scallop' };
+const TPLVARS = { scallop:['Hearts','Gingham','Stars'], minimal:['Dark','Frost','Gradient'], neon:['Glow','Grid','Frame'], paper:['Ruled','Graph','Kraft'] };
+let themeState = { pal:'Sakura', font:'Marshmallow', tpl:'scallop', vr:0 };
 let PAL = PALETTES[0];
 function setPalette(name) { PAL = PALETTES.find(p => p.name === name) || PALETTES[0]; themeState.pal = PAL.name; }
 function setFont(name) { const f = FONTSETS.find(f => f.name === name) || FONTSETS[0]; themeState.font = f.name; FR = f.fr; NU = f.nu; WR = f.wr; WE = f.we; LY.forEach(l => { l._lay = 0; }); }
-function setTemplate(name) { themeState.tpl = TPLNAMES.includes(name) ? name : TPLNAMES[0]; }
+function setTemplate(name) { themeState.tpl = TPLNAMES.includes(name) ? name : TPLNAMES[0]; themeState.vr = Math.min(themeState.vr, 2); }
+function setVariant(n) { n = Math.round(+n); themeState.vr = n >= 0 && n <= 2 ? n : 0; }
 function getTheme() { return { ...themeState }; }
-function themeToParams() { return { pal:themeState.pal, font:themeState.font, tpl:themeState.tpl }; }
+function themeToParams() { return { pal:themeState.pal, font:themeState.font, tpl:themeState.tpl, vr:String(themeState.vr) }; }
 
 /* ---------------- text helpers ---------------- */
 let FR, NU, WR = 600, WE = 700;
@@ -349,36 +451,54 @@ function progLine(c, t, D, glowOn) {
   c.font = `${WE} 15px ${NU}`; c.fillStyle = PAL.time; c.textAlign = 'left'; c.fillText(fmt(t), px0, 320); c.textAlign = 'right'; c.fillText(fmt(D), px1, 320); c.textAlign = 'left';
 }
 function tplScallop(c, t, D) {
+  const v = themeState.vr, R = [38, 14, 60][v];
   c.fillStyle = grad(c, 0, 0, 0, PH, [[0, PAL.panel[0]], [1, PAL.panel[1]]]); c.fillRect(0, 0, TW, PH);
-  c.fillStyle = PAL.dots; c.beginPath();
-  const drift = (t * 14) % 120;
-  for (let r = 0; r < 4; r++) for (let x = -120; x < TW + 120; x += 120) circ(c, x + drift + (r % 2) * 60, 20 + r * 90, 9);
-  c.fill();
-  c.fillStyle = PAL.border; c.fillRect(0, 0, TW, 12);
-  scallopRow(c, 12, 23, 46, PAL.border); scallopRow(c, 8, 19, 46, '#fff7fb');
+  c.fillStyle = PAL.dots;
+  if (v === 0) { c.beginPath(); const drift = (t * 14) % 120;
+    for (let r = 0; r < 4; r++) for (let x = -120; x < TW + 120; x += 120) circ(c, x + drift + (r % 2) * 60, 20 + r * 90, 9);
+    c.fill(); }
+  else if (v === 1) { c.save(); c.globalAlpha = 0.55; for (let x = 0; x < TW; x += 64) c.fillRect(x, 0, 32, PH); for (let y = 0; y < PH; y += 64) c.fillRect(0, y, TW, 32); c.restore(); }
+  else for (let i = 0; i < 26; i++) { const tw = 0.5 + 0.5 * Math.sin(t * 1.4 + i * 2); c.globalAlpha = 0.4 + tw * 0.6; star4(c, rnd(i * 3.1) * TW, 20 + rnd(i * 5.7) * (PH - 40), 8 + tw * 6, t * 0.3 + i); c.fill(); c.globalAlpha = 1; }
+  c.fillStyle = PAL.border; c.fillRect(0, 0, TW, v === 2 ? 8 : 12);
+  if (v === 0) { scallopRow(c, 12, 23, 46, PAL.border); scallopRow(c, 8, 19, 46, '#fff7fb'); }
+  else if (v === 1) { c.fillStyle = '#fff7fb'; for (let x = 0; x < TW; x += 40) c.fillRect(x, 12, 20, 6); }
   c.save(); c.shadowColor = 'rgba(255,127,174,0.35)'; c.shadowBlur = 26; c.shadowOffsetY = 6;
-  c.fillStyle = PAL.card; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.fill(); c.restore();
-  c.strokeStyle = PAL.dash; c.lineWidth = 4; c.setLineDash([14, 11]); c.beginPath(); c.roundRect(82, 56, 1756, 200, 30); c.stroke(); c.setLineDash([]);
-  c.strokeStyle = PAL.cardEdge; c.lineWidth = 3; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.stroke();
+  c.fillStyle = PAL.card; c.beginPath(); c.roundRect(70, 44, 1780, 224, R); c.fill(); c.restore();
+  c.strokeStyle = PAL.dash; c.lineWidth = 4; c.setLineDash(v === 1 ? [4, 8] : [14, 11]); c.beginPath(); c.roundRect(82, 56, 1756, 200, Math.max(6, R - 8)); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = PAL.cardEdge; c.lineWidth = 3; c.beginPath(); c.roundRect(70, 44, 1780, 224, R); c.stroke();
   c.fillStyle = PAL.charm; for (const [x, y, s] of [[70, 44, 16], [1850, 44, 13], [70, 268, 13], [1850, 268, 16]]) { heartPath(c, x, y + 2, s + Math.sin(t * 3 + x) * 1.5); c.fill(); }
   c.fillStyle = PAL.star; star4(c, 120, 36, 11 + Math.sin(t * 4) * 2, t); c.fill(); star4(c, 1800, 276, 11 + Math.cos(t * 4) * 2, -t); c.fill();
   lyricBlock(c, t); progCard(c, t, D);
 }
 function tplMinimal(c, t, D) {
-  c.fillStyle = 'rgba(18,10,28,0.78)'; c.fillRect(0, 0, TW, PH);
-  c.fillStyle = grad(c, 0, 0, TW, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.fillRect(0, 0, TW, 4);
+  const v = themeState.vr;
+  if (v === 0) c.fillStyle = 'rgba(18,10,28,0.78)';
+  else if (v === 1) c.fillStyle = 'rgba(255,255,255,0.88)';
+  else c.fillStyle = grad(c, 0, 0, TW, 0, [[0, PAL.panel[0]], [1, PAL.panel[1]]]);
+  c.fillRect(0, 0, TW, PH);
+  c.fillStyle = grad(c, 0, 0, TW, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.fillRect(0, 0, TW, v === 2 ? 10 : 4);
+  if (v === 2) { c.save(); c.globalAlpha = 0.22; c.fillStyle = PAL.prog[0]; c.beginPath(); c.arc(TW - 160, PH + 40, 260, 0, TAU); c.fill(); c.fillStyle = PAL.prog[1]; c.beginPath(); c.arc(160, PH + 60, 220, 0, TAU); c.fill(); c.restore(); }
   lyricBlock(c, t); progLine(c, t, D, false);
 }
 function tplNeon(c, t, D) {
+  const v = themeState.vr;
   c.fillStyle = grad(c, 0, 0, 0, PH, [[0, '#0d0a1f'], [1, '#2a1b3d']]); c.fillRect(0, 0, TW, PH);
+  if (v === 1) { c.save(); c.strokeStyle = PAL.prog[1]; c.globalAlpha = 0.2; c.lineWidth = 2; c.beginPath();
+    for (let y = 40; y < PH; y += 34) { c.moveTo(0, y); c.lineTo(TW, y); }
+    const off = (t * 30) % 80; for (let x = -80 + off; x < TW + 80; x += 80) { c.moveTo(x, 0); c.lineTo(x, PH); } c.stroke(); c.restore(); }
   c.fillStyle = grad(c, 0, 0, TW, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.fillRect(0, 0, TW, 5);
+  if (v === 2) { c.save(); c.strokeStyle = PAL.prog[0]; c.lineWidth = 4; c.shadowColor = PAL.prog[0]; c.shadowBlur = 22; c.beginPath(); c.roundRect(46, 34, 1828, 236, 30); c.stroke(); c.restore(); }
   c.save(); c.shadowColor = PAL.rFill; c.shadowBlur = 26; lyricBlock(c, t); c.restore();
   progLine(c, t, D, true);
 }
 function tplPaper(c, t, D) {
-  c.fillStyle = '#fffdf8'; c.fillRect(0, 0, TW, PH);
+  const v = themeState.vr;
+  c.fillStyle = v === 2 ? '#ead8b8' : '#fffdf8'; c.fillRect(0, 0, TW, PH);
   c.strokeStyle = 'rgba(120,150,190,0.35)'; c.lineWidth = 2; c.beginPath();
-  for (let y = 34; y < PH; y += 36) { c.moveTo(40, y); c.lineTo(TW - 40, y); } c.stroke();
+  if (v === 0) for (let y = 34; y < PH; y += 36) { c.moveTo(40, y); c.lineTo(TW - 40, y); }
+  else if (v === 1) { for (let y = 0; y < PH; y += 36) { c.moveTo(0, y); c.lineTo(TW, y); } for (let x = 0; x < TW; x += 36) { c.moveTo(x, 0); c.lineTo(x, PH); } }
+  c.stroke();
+  if (v === 2) { c.save(); c.strokeStyle = '#b48a5a'; c.lineWidth = 3; c.setLineDash([12, 9]); c.beginPath(); c.roundRect(24, 20, TW - 48, PH - 40, 14); c.stroke(); c.restore(); }
   c.fillStyle = PAL.border; c.fillRect(0, 0, TW, 10);
   lyricBlock(c, t); progCard(c, t, D);
   c.save(); c.globalAlpha = 0.5; c.translate(150, 22); c.rotate(-0.6); c.fillStyle = PAL.prog[0]; c.fillRect(-90, -15, 180, 30); c.restore();
@@ -390,54 +510,106 @@ function drawBottom(c, t, D) {
   c.restore();
 }
 
-/* ---------------- title banner (editable; ?b1=&b2=&ba=&bs=&bd=&bshow= override) ---------------- */
+/* ---------------- title banner (editable; URL params b1 b2 ba bs bd bshow bst ban bend bendshow) ---------------- */
 const BANNER = {
   show: P.get('bshow') !== '0',
   l1: P.has('b1') ? P.get('b1') : 'One More Time,',
   l2: P.has('b2') ? P.get('b2') : 'One More Chance',
   artist: P.has('ba') ? P.get('ba') : 'Masayoshi Yamazaki',
   start: Math.max(0, +(P.get('bs') || 0)),
-  dur: Math.max(1, +(P.get('bd') || 8))
+  dur: Math.max(1, +(P.get('bd') || 8)),
+  style: ['card', 'ribbon', 'minimal', 'glow'].includes(P.get('bst')) ? P.get('bst') : 'card',
+  anim: ['fadeup', 'zoom', 'slide', 'fade'].includes(P.get('ban')) ? P.get('ban') : 'fadeup',
+  media: null, mkind: '', mname: '', fit: 'cover', dim: 0.25, textOver: true,
+  endShow: P.get('bendshow') !== '0',
+  endText: P.has('bend') ? P.get('bend') : 'thank you for listening'
 };
+function bannerFit(c, w, h, mode) {
+  const s = mode === 'contain' ? Math.min(TW / w, TH / h) : Math.max(TW / w, TH / h);
+  return [(TW - w * s) / 2, (TH - h * s) / 2, w * s, h * s];
+}
+function drawBannerMedia(c, t, a) {
+  const m = BANNER.media; if (!m) return false;
+  const vid = BANNER.mkind === 'video';
+  if (vid) {
+    const dur = m.duration || 1, want = (((t - BANNER.start) % dur) + dur) % dur;
+    if (!RENDER && !AUD.paused) { if (m.paused) m.play().catch(() => {}); if (Math.abs(m.currentTime - want) > 0.4) m.currentTime = want; }
+    else { if (!m.paused) m.pause(); if (Math.abs(m.currentTime - want) > 0.05) m.currentTime = want; }
+    if (m.readyState < 2) return false;
+  } else if (!m.complete || !m.naturalWidth) return false;
+  const w = vid ? m.videoWidth : m.naturalWidth, h = vid ? m.videoHeight : m.naturalHeight;
+  const [x, y, dw, dh] = bannerFit(c, w, h, BANNER.fit);
+  c.save(); c.beginPath(); c.rect(0, 0, TW, TH); c.clip(); c.globalAlpha = a;
+  if (BANNER.fit === 'contain') { c.fillStyle = '#000'; c.fillRect(0, 0, TW, TH); }
+  c.drawImage(m, x, y, dw, dh);
+  c.fillStyle = `rgba(0,0,0,${BANNER.dim})`; c.fillRect(0, 0, TW, TH);
+  c.restore(); return true;
+}
+function bannerText(c, o) {
+  const lines = [];
+  if (BANNER.l1) lines.push({ t: BANNER.l1, col: o.c1 });
+  if (BANNER.l2) lines.push({ t: BANNER.l2, col: o.c2 });
+  const y0 = lines.length > 1 ? 306 : 350;
+  c.textAlign = 'center'; c.lineJoin = 'round';
+  lines.forEach((L, i) => {
+    let fs = 86; c.font = `${WR} ${fs}px ${FR}`;
+    while (fs > 40 && c.measureText(L.t).width > 1080) { fs -= 4; c.font = `${WR} ${fs}px ${FR}`; }
+    c.save();
+    if (o.glow) { c.shadowColor = o.glow; c.shadowBlur = 28; }
+    if (o.stroke) { c.strokeStyle = o.stroke; c.lineWidth = 16; c.strokeText(L.t, 960, y0 + i * 90); }
+    c.fillStyle = L.col; c.fillText(L.t, 960, y0 + i * 90); c.restore();
+  });
+  if (BANNER.artist) { c.font = `${WE} 36px ${NU}`; c.fillStyle = o.ca; c.fillText(BANNER.artist, 960, y0 + lines.length * 90 - 42); }
+  c.textAlign = 'left';
+}
+function drawBannerCard(c, t) {
+  const st = BANNER.style, over = !!BANNER.media;
+  if (st === 'card') {
+    c.fillStyle = over ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.80)'; c.beginPath(); c.roundRect(360, 190, 1200, 290, 60); c.fill();
+    c.strokeStyle = PAL.dash; c.lineWidth = 5; c.setLineDash([16, 12]); c.beginPath(); c.roundRect(378, 208, 1164, 254, 46); c.stroke(); c.setLineDash([]);
+    bannerText(c, { c1: PAL.rFill, c2: PAL.rBase, ca: PAL.eBase, stroke: '#fff' });
+    c.fillStyle = PAL.star; star4(c, 420, 250, 22, t); c.fill(); star4(c, 1500, 420, 18, -t); c.fill();
+    c.fillStyle = PAL.charm; heartPath(c, 1480, 250, 18); c.fill(); heartPath(c, 440, 430, 15); c.fill();
+  } else if (st === 'ribbon') {
+    c.fillStyle = grad(c, 0, 0, TW, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]);
+    c.save(); c.globalAlpha *= 0.94; c.fillRect(0, 214, TW, 260); c.restore();
+    c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillRect(0, 214, TW, 6); c.fillRect(0, 468, TW, 6);
+    bannerText(c, { c1: '#ffffff', c2: '#fff7fb', ca: '#ffffff', glow: 'rgba(0,0,0,0.35)' });
+  } else if (st === 'minimal') {
+    bannerText(c, { c1: '#ffffff', c2: '#ffffff', ca: '#ffffff', glow: 'rgba(30,10,50,0.7)' });
+    c.fillStyle = '#ffffffcc'; c.fillRect(760, 456, 400, 4);
+  } else {
+    c.fillStyle = 'rgba(14,8,30,0.66)'; c.beginPath(); c.roundRect(340, 190, 1240, 290, 36); c.fill();
+    c.strokeStyle = PAL.prog[0]; c.lineWidth = 4; c.save(); c.shadowColor = PAL.prog[0]; c.shadowBlur = 24; c.beginPath(); c.roundRect(340, 190, 1240, 290, 36); c.stroke(); c.restore();
+    bannerText(c, { c1: PAL.rFill, c2: '#ffffff', ca: PAL.prog[1], glow: PAL.rFill });
+  }
+}
 /* ---------------- title / ending overlays ---------------- */
 function drawOverlay(c, t, D) {
   const bs = BANNER.start, bd = BANNER.dur;
   const a = ease(clamp((t - bs) / 1.2)) * (1 - ease(clamp((t - bs - bd) / 1.6)));
-  if (BANNER.show && a > 0.01 && (BANNER.l1 || BANNER.l2 || BANNER.artist)) {
-    c.save(); c.globalAlpha = a; c.translate(0, (1 - a) * 16);
-    c.fillStyle = 'rgba(255,255,255,0.80)'; c.beginPath(); c.roundRect(360, 190, 1200, 290, 60); c.fill();
-    c.strokeStyle = PAL.dash; c.lineWidth = 5; c.setLineDash([16, 12]); c.beginPath(); c.roundRect(378, 208, 1164, 254, 46); c.stroke(); c.setLineDash([]);
-    c.textAlign = 'center'; c.lineJoin = 'round';
-    const lines = [];
-    if (BANNER.l1) lines.push({ t: BANNER.l1, col: PAL.rFill });
-    if (BANNER.l2) lines.push({ t: BANNER.l2, col: PAL.rBase });
-    const y0 = lines.length > 1 ? 306 : 350;
-    lines.forEach((L, i) => {
-      let fs = 86;
-      c.font = `${WR} ${fs}px ${FR}`;
-      while (fs > 40 && c.measureText(L.t).width > 1080) { fs -= 4; c.font = `${WR} ${fs}px ${FR}`; }
-      c.strokeStyle = '#fff'; c.lineWidth = 16; c.strokeText(L.t, 960, y0 + i * 90);
-      c.fillStyle = L.col; c.fillText(L.t, 960, y0 + i * 90);
-    });
-    if (BANNER.artist) {
-      c.font = `${WE} 36px ${NU}`; c.fillStyle = PAL.eBase;
-      c.fillText(BANNER.artist, 960, y0 + lines.length * 90 - 42);
+  if (BANNER.show && a > 0.01) {
+    const hasMedia = drawBannerMedia(c, t, a);
+    if (!hasMedia && BANNER.media && BANNER.mkind === 'video' && !BANNER.media.paused) BANNER.media.pause();
+    if ((!hasMedia || BANNER.textOver) && (BANNER.l1 || BANNER.l2 || BANNER.artist)) {
+      c.save(); c.globalAlpha = a;
+      if (BANNER.anim === 'fadeup') c.translate(0, (1 - a) * 16);
+      else if (BANNER.anim === 'zoom') { const z = 0.85 + 0.15 * a; c.translate(960, 335); c.scale(z, z); c.translate(-960, -335); }
+      else if (BANNER.anim === 'slide') c.translate((1 - a) * -240, 0);
+      drawBannerCard(c, t); c.restore();
     }
-    c.fillStyle = PAL.star; star4(c, 420, 250, 22, t); c.fill(); star4(c, 1500, 420, 18, -t); c.fill();
-    c.fillStyle = PAL.charm; heartPath(c, 1480, 250, 18); c.fill(); heartPath(c, 440, 430, 15); c.fill();
-    c.restore(); c.textAlign = 'left';
-  }
-  const b = ease(clamp((t - (D - 9)) / 1.5)); // closing card
-  if (b > 0.01) {
+  } else if (BANNER.media && BANNER.mkind === 'video' && !BANNER.media.paused) BANNER.media.pause();
+  const b = BANNER.endShow ? ease(clamp((t - (D - 9)) / 1.5)) : 0; // closing card
+  if (b > 0.01 && BANNER.endText) {
     c.save(); c.globalAlpha = b; c.textAlign = 'center'; c.lineJoin = 'round';
-    c.font = `${WR} 70px ${FR}`; c.strokeStyle = '#fff'; c.lineWidth = 14; c.strokeText('thank you for listening', 960, 360); c.fillStyle = PAL.rFill; c.fillText('thank you for listening', 960, 360);
+    c.font = `${WR} 70px ${FR}`; c.strokeStyle = '#fff'; c.lineWidth = 14; c.strokeText(BANNER.endText, 960, 360); c.fillStyle = PAL.rFill; c.fillText(BANNER.endText, 960, 360);
     c.fillStyle = PAL.charm; heartPath(c, 960, 420, 26 + Math.sin(t * 4) * 3); c.fill();
     c.restore(); c.textAlign = 'left';
   }
 }
 
 /* theme init from URL (?pal=&font=&tpl=; unknown names fall back to defaults) */
-setPalette(P.get('pal') || 'Sakura'); setFont(P.get('font') || 'Marshmallow'); setTemplate(P.get('tpl') || 'scallop');
+setPalette(P.get('pal') || 'Sakura'); setFont(P.get('font') || 'Marshmallow'); setTemplate(P.get('tpl') || 'scallop'); setVariant(P.get('vr') || 0);
 
 /* ---------------- frame ---------------- */
 let UCLIPS = []; // session image clips: {id,name,img,s,e} in absolute song seconds
@@ -473,7 +645,8 @@ window.ready = fontsReady;
 /* ---------------- player ---------------- */
 if (!RENDER) {
   const play = $('play'), seek = $('seek'), tl = $('time');
-  let ready = false; fontsReady.then(() => { ready = true; draw(AUD.currentTime || 0); });
+  let ready = false; const goReady = () => { ready = true; };
+  fontsReady.then(goReady); setTimeout(goReady, 2500);
   AUD.addEventListener('loadedmetadata', () => { if (isFinite(AUD.duration)) { DUR = AUD.duration; seek.max = DUR; const wt = $('wtime'); if (wt) wt.textContent = fmt(0) + ' / ' + fmt(DUR); if (typeof refreshLane === 'function') refreshLane(); } });
   play.onclick = () => { AUD.paused ? AUD.play() : AUD.pause(); };
   AUD.onplay = () => play.textContent = '❚❚ Pause'; AUD.onpause = () => play.textContent = '▶ Play';
@@ -489,28 +662,74 @@ if (!RENDER) {
   $('lyf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const s = await f.text(); loadLyricsText(s); };
   $('fs').onclick = () => cv.requestFullscreen && cv.requestFullscreen();
 
+  /* ----- inspector tabs ----- */
+  const PANES = ['sync', 'bannerPane', 'theme', 'expwrap'];
+  function showTab(id) {
+    PANES.forEach(p => { $(p).hidden = p !== id; });
+    document.querySelectorAll('#tabbar .tab').forEach(b => b.classList.toggle('sel', b.dataset.tab === id));
+  }
+  document.querySelectorAll('#tabbar .tab').forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
+  $('syncbtn').onclick = () => { showTab('sync'); $('inspector').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); $('paste').focus(); };
+
+  /* ----- shared render link ----- */
+  function buildRenderUrl() {
+    const q = new URLSearchParams({ render: '1', b1: BANNER.l1, b2: BANNER.l2, ba: BANNER.artist, bs: String(BANNER.start), bd: String(BANNER.dur),
+      bshow: BANNER.show ? '1' : '0', bst: BANNER.style, ban: BANNER.anim, bend: BANNER.endText, bendshow: BANNER.endShow ? '1' : '0' });
+    try { const tp = themeToParams(); for (const k of Object.keys(tp)) q.set(k, tp[k]); } catch (err) { /* banner-only link */ }
+    return location.href.split('?')[0] + '?' + q.toString();
+  }
+  async function copyRenderLink(e) {
+    const url = buildRenderUrl(), b = e.currentTarget, old = b.textContent;
+    try { await navigator.clipboard.writeText(url); }
+    catch (err) { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    b.textContent = 'Copied!'; setTimeout(() => b.textContent = old, 1500);
+  }
+
   /* ----- title banner editor ----- */
   $('bshow').checked = BANNER.show;
   $('bl1').value = BANNER.l1; $('bl2').value = BANNER.l2; $('bart').value = BANNER.artist;
   $('bstart').value = BANNER.start; $('bdur').value = BANNER.dur;
+  $('bstyle').value = BANNER.style; $('banim').value = BANNER.anim; $('bfit').value = BANNER.fit;
+  $('bdim').value = BANNER.dim; $('btextover').checked = BANNER.textOver;
+  $('bendshow').checked = BANNER.endShow; $('bend').value = BANNER.endText;
   $('bshow').onchange = e => { BANNER.show = e.target.checked; };
   $('bl1').oninput = e => { BANNER.l1 = e.target.value; };
   $('bl2').oninput = e => { BANNER.l2 = e.target.value; };
   $('bart').oninput = e => { BANNER.artist = e.target.value; };
+  $('bstyle').onchange = e => { BANNER.style = e.target.value; };
+  $('banim').onchange = e => { BANNER.anim = e.target.value; };
+  $('bfit').onchange = e => { BANNER.fit = e.target.value; };
+  $('bdim').oninput = e => { BANNER.dim = +e.target.value; };
+  $('btextover').onchange = e => { BANNER.textOver = e.target.checked; };
+  $('bendshow').onchange = e => { BANNER.endShow = e.target.checked; };
+  $('bend').oninput = e => { BANNER.endText = e.target.value; };
   $('bstart').onchange = e => { if (isFinite(+e.target.value)) BANNER.start = Math.max(0, +e.target.value); e.target.value = BANNER.start; };
   $('bdur').onchange = e => { if (isFinite(+e.target.value)) BANNER.dur = Math.max(1, +e.target.value); e.target.value = BANNER.dur; };
-  $('bprev').onclick = () => { AUD.currentTime = BANNER.start; AUD.play(); };
-  $('bcopy').onclick = async e => {
-    const q = new URLSearchParams({ render: '1', b1: BANNER.l1, b2: BANNER.l2, ba: BANNER.artist, bs: String(BANNER.start), bd: String(BANNER.dur), bshow: BANNER.show ? '1' : '0' });
-    const url = location.href.split('?')[0] + '?' + q.toString();
-    try { await navigator.clipboard.writeText(url); }
-    catch (err) { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-    const b = e.target; b.textContent = 'Copied!'; setTimeout(() => b.textContent = 'Copy render link', 1500);
+  $('bprev').onclick = () => { AUD.currentTime = BANNER.start; AUD.play().catch(() => {}); };
+  $('bcopy').onclick = copyRenderLink;
+  function clearBannerMedia() {
+    if (BANNER.media && BANNER.mkind === 'video') BANNER.media.pause();
+    if (BANNER.media && BANNER.media.src && BANNER.media.src.startsWith('blob:')) URL.revokeObjectURL(BANNER.media.src);
+    BANNER.media = null; BANNER.mkind = ''; BANNER.mname = '';
+    $('bmname').textContent = 'built-in card only'; $('bmediaclear').disabled = true;
+  }
+  $('bmediaclear').onclick = clearBannerMedia;
+  $('bmedia').onchange = e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const isVid = f.type.startsWith('video/'), url = URL.createObjectURL(f);
+    const el = isVid ? Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto' }) : new Image();
+    el.onerror = () => { URL.revokeObjectURL(url); alert('Could not load that file as an image/video.'); };
+    el.onloadeddata = el.onload = () => {
+      clearBannerMedia(); BANNER.media = el; BANNER.mkind = isVid ? 'video' : 'image'; BANNER.mname = f.name;
+      $('bmname').textContent = f.name; $('bmediaclear').disabled = false;
+      if (!BANNER.show) { BANNER.show = true; $('bshow').checked = true; }
+      AUD.currentTime = BANNER.start;
+    };
+    el.src = url;
   };
   /* ----- theme studio panel ----- */
   (function themeStudio() {
-    const panel = $('theme'), tbtn = $('themebtn');
-    if (tbtn) tbtn.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+    const panel = $('theme');
     if (typeof PALETTES === 'undefined' || typeof FONTSETS === 'undefined' || typeof TPLNAMES === 'undefined' ||
         typeof setPalette !== 'function' || typeof setFont !== 'function' || typeof setTemplate !== 'function' ||
         typeof getTheme !== 'function' || typeof themeToParams !== 'function' || typeof BANNER === 'undefined') {
@@ -524,6 +743,13 @@ if (!RENDER) {
       $('tplRow').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.v === th.tpl));
       $('palRow').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.v === th.pal));
       $('fontRow').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.v === th.font));
+      buildVariants(th);
+    }
+    function buildVariants(th) {
+      const row = $('vrRow'), names = TPLVARS[th.tpl] || ['A', 'B', 'C'];
+      if (row.dataset.tpl !== th.tpl) { row.dataset.tpl = th.tpl; row.innerHTML = '';
+        names.forEach((n, i) => { const b = document.createElement('button'); b.className = 'swatch'; b.dataset.v = i; b.textContent = n; b.onclick = () => { setVariant(i); refreshSel(); }; row.appendChild(b); }); }
+      row.querySelectorAll('button').forEach(x => x.classList.toggle('sel', +x.dataset.v === th.vr));
     }
     TPLNAMES.forEach(n => {
       const b = document.createElement('button');
@@ -554,17 +780,7 @@ if (!RENDER) {
       $('fontRow').appendChild(b);
     });
     refreshSel();
-    $('tcopy').onclick = async e => {
-      const q = new URLSearchParams({ render: '1', b1: BANNER.l1, b2: BANNER.l2, ba: BANNER.artist, bs: String(BANNER.start), bd: String(BANNER.dur), bshow: BANNER.show ? '1' : '0' });
-      try {
-        const tp = themeToParams();
-        if (tp) for (const k of Object.keys(tp)) q.set(k, tp[k]);
-      } catch (err) { /* keep banner-only link */ }
-      const url = location.href.split('?')[0] + '?' + q.toString();
-      try { await navigator.clipboard.writeText(url); }
-      catch (err) { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-      const b = e.target; b.textContent = 'Copied!'; setTimeout(() => b.textContent = 'Copy render link', 1500);
-    };
+    $('tcopy').onclick = copyRenderLink;
   })();
   function loadLyricsText(s) { try { setLyrics(JSON.parse(s.slice(s.indexOf('['), s.lastIndexOf(']') + 1))); buildTable(); } catch (err) { alert('Could not read that lyrics file'); } }
 
@@ -574,7 +790,7 @@ if (!RENDER) {
   let PEAKS = new Array(NPEAKS).fill(0), PEAKS_READY = false, actx = null;
   function sizeWave() {
     const r = wave.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = Math.max(200, Math.round(r.width * dpr)), H = Math.round(72 * dpr);
+    const W = Math.max(200, Math.round(r.width * dpr)), H = Math.max(40, Math.round((r.height || 96) * dpr));
     if (wave.width !== W || wave.height !== H) { wave.width = W; wave.height = H; }
   }
   window.addEventListener('resize', sizeWave); sizeWave();
@@ -806,7 +1022,6 @@ if (!RENDER) {
       return XADEST ? XADEST.stream.getAudioTracks() : [];
     } catch (err) { return []; }
   }
-  $('expbtn').onclick = () => { const b = $('expwrap'); b.hidden = !b.hidden; };
   $('exprec').onclick = async () => {
     if (!window.MediaRecorder || !cv.captureStream) { alert('Recording is not supported in this browser — use Chrome/Edge.'); return; }
     if (XREC && XREC.state !== 'inactive') return;
@@ -845,11 +1060,59 @@ if (!RENDER) {
     if (XREC && XREC.state !== 'inactive') $('expprog').textContent = fmt(AUD.currentTime || 0) + ' / ' + fmt(DUR);
   });
 
-  (function loop() { if (ready) { const t = AUD.currentTime || 0; draw(t); drawWave(t); updateLanePlay(t); updateSyncPlayback(t); if (document.activeElement !== seek) seek.value = t; tl.textContent = fmt(t) + ' / ' + fmt(DUR); const wt = $('wtime'); if (wt) wt.textContent = fmt(t) + ' / ' + fmt(DUR); } requestAnimationFrame(loop); })();
+  /* ----- ruler + lyric lane ----- */
+  const ruler = $('ruler'), rctx = ruler.getContext('2d'), lylane = $('lylane'), lctx = lylane.getContext('2d');
+  function fitCanvas(cn) {
+    const r = cn.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(100, Math.round(r.width * dpr)), H = Math.max(10, Math.round(r.height * dpr));
+    if (cn.width !== W || cn.height !== H) { cn.width = W; cn.height = H; }
+    return [W, H, dpr];
+  }
+  function drawRuler(t) {
+    const [W, H, dpr] = fitCanvas(ruler), D = DUR || 1;
+    rctx.clearRect(0, 0, W, H); rctx.fillStyle = '#171026'; rctx.fillRect(0, 0, W, H);
+    const steps = [1, 2, 5, 10, 15, 30, 60, 120, 300], pxPerS = W / D;
+    const step = steps.find(x => x * pxPerS >= 70 * dpr) || 300;
+    rctx.fillStyle = '#8f83ad'; rctx.font = `${10 * dpr}px Nunito, sans-serif`; rctx.textBaseline = 'middle';
+    for (let s2 = 0; s2 <= D; s2 += step) { const x = s2 * pxPerS; rctx.fillRect(x, H * 0.55, 1, H * 0.45); if (x < W - 36 * dpr) rctx.fillText(fmt(s2), x + 4, H * 0.35); }
+    rctx.fillStyle = '#ff7fae'; rctx.fillRect(clamp(t / D) * W - 1, 0, 2, H);
+  }
+  function drawLyLane(t) {
+    const [W, H] = fitCanvas(lylane), D = DUR || 1;
+    lctx.clearRect(0, 0, W, H); lctx.fillStyle = '#171026'; lctx.fillRect(0, 0, W, H);
+    LY.forEach((l, i) => {
+      if (l.t > D) return;
+      const x = l.t / D * W, w = Math.max(3, (Math.min(l.end, D) - l.t) / D * W), on = t >= l.t && t < l.end;
+      lctx.fillStyle = on ? '#ff7fae' : (i % 2 ? '#6c5a96' : '#7d68ad');
+      lctx.beginPath(); lctx.roundRect(x, 4, w - 1, H - 8, 4); lctx.fill();
+    });
+    lctx.fillStyle = '#fff'; lctx.fillRect(clamp(t / D) * W - 1, 0, 2, H);
+    if (!LY.length) { lctx.fillStyle = 'rgba(255,255,255,0.5)'; lctx.font = `${Math.round(H * 0.38)}px Nunito, sans-serif`; lctx.textAlign = 'center'; lctx.textBaseline = 'middle'; lctx.fillText('No lyrics yet — open the Lyrics tab to paste + tap-sync', W / 2, H / 2); lctx.textAlign = 'left'; }
+    $('lycount').textContent = LY.length ? LY.length + ' lines' : '';
+  }
+  const seekFrac = e => { const r = e.currentTarget.getBoundingClientRect(); return clamp((e.clientX - r.left) / Math.max(1, r.width)) * (DUR || 0); };
+  ruler.addEventListener('pointerdown', e => { AUD.currentTime = seekFrac(e); });
+  lylane.addEventListener('pointerdown', e => {
+    const tt = seekFrac(e); let hit = -1;
+    LY.forEach((l, i) => { if (tt >= l.t && tt <= l.end) hit = i; });
+    if (hit >= 0) { AUD.pause(); AUD.currentTime = Math.max(0, LY[hit].t - 0.05); showTab('sync'); const row = $('tbl').querySelectorAll('tr')[hit + 1]; if (row) row.scrollIntoView({ block: 'nearest' }); }
+    else AUD.currentTime = tt;
+  });
+
+  let loopErr = false;
+  (function loop() {
+    if (ready) {
+      const t = AUD.currentTime || 0;
+      try { draw(t); } catch (err) { if (!loopErr) { loopErr = true; const eb = $('errbar'); eb.hidden = false; eb.textContent = 'Stage draw error: ' + err.message; console.error(err); } }
+      try { drawWave(t); drawRuler(t); drawLyLane(t); updateLanePlay(t); updateSyncPlayback(t); } catch (err) { console.error(err); }
+      if (document.activeElement !== seek) seek.value = t;
+      const lab = fmt(t) + ' / ' + fmt(DUR); tl.textContent = lab; $('wtime').textContent = lab;
+    }
+    requestAnimationFrame(loop);
+  })();
 
   /* ----- tap-to-sync tool ----- */
   const S = { lines: [], stamps: [], idx: 0, on: false };
-  $('syncbtn').onclick = () => { $('sync').hidden = !$('sync').hidden; document.body.classList.toggle('sync-open', !$('sync').hidden); if (!$('sync').hidden) $('sync').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
   function cleanLines(txt) {
     return txt.split('\n').map(s => s.trim()).filter(s => s && !/^you might also like$/i.test(s))
       .filter(s => !/^\[[^\]]*\]\(https?:[^)]*-lyrics\)$/i.test(s))          // links to other songs

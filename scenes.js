@@ -426,18 +426,24 @@ const FADE = 3.0;
 
 function drawTop(c, t, D) {
   c.save(); c.beginPath(); c.rect(0, 0, TW, TH); c.clip();
-  const cuts = SCENE_CUTS.map(f => f * D);
-  let idx = 0; for (let i = 0; i < SCENES.length; i++) if (t >= cuts[i]) idx = i;
-  const drawScene = (i, alpha) => { c.save(); c.globalAlpha = alpha; SCENES[i](c, t, Math.max(0, t - cuts[i]), cuts[i + 1] - cuts[i]); c.restore(); };
-  drawScene(idx, 1);
-  if (idx < SCENES.length - 1) {
-    const a = clamp((t - (cuts[idx + 1] - FADE / 2)) / FADE);
-    if (a > 0) drawScene(idx + 1, ease(a));
+  const pro = typeof themeState !== 'undefined' && themeState.bd && themeState.bd !== 'sakura' && typeof drawBackdrop === 'function';
+  const sakura = !pro;
+  if (pro) drawBackdrop(c, t, D);
+  else {
+    const cuts = SCENE_CUTS.map(f => f * D);
+    let idx = 0; for (let i = 0; i < SCENES.length; i++) if (t >= cuts[i]) idx = i;
+    const drawScene = (i, alpha) => { c.save(); c.globalAlpha = alpha; SCENES[i](c, t, Math.max(0, t - cuts[i]), cuts[i + 1] - cuts[i]); c.restore(); };
+    drawScene(idx, 1);
+    if (idx < SCENES.length - 1) {
+      const a = clamp((t - (cuts[idx + 1] - FADE / 2)) / FADE);
+      if (a > 0) drawScene(idx + 1, ease(a));
+    }
   }
   if (typeof drawGapFill === 'function') drawGapFill(c, t, D);
-  if (typeof drawStills === 'function') drawStills(c, t, D);
+  const stillsOn = typeof themeState === 'undefined' || themeState.st === undefined || themeState.st;
+  if (sakura && stillsOn && typeof drawStills === 'function') drawStills(c, t, D);
   // soft vignette
   const v = c.createRadialGradient(TW / 2, TH / 2, TH * 0.55, TW / 2, TH / 2, TW * 0.62);
-  v.addColorStop(0, 'rgba(70,30,90,0)'); v.addColorStop(1, 'rgba(70,30,90,0.22)'); c.fillStyle = v; c.fillRect(0, 0, TW, TH);
+  v.addColorStop(0, 'rgba(70,30,90,0)'); v.addColorStop(1, sakura ? 'rgba(70,30,90,0.22)' : 'rgba(0,0,10,0.35)'); c.fillStyle = v; c.fillRect(0, 0, TW, TH);
   c.restore();
 }

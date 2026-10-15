@@ -11,7 +11,8 @@ Shipped:
 - Tap-to-sync lyrics (Space = tap, Backspace = undo) + per-line timings table (edit start AND end times, click a row to pause + seek for fine-tuning, ▶ per-row preview, Apply to preview, download lyrics.js)
 - Studio layout: stage + transport, multi-track timeline (ruler, audio waveform, image track, lyric lane), tabbed inspector (Lyrics / Banner / Theme / Export)
 - Editable title banner: text, 4 styles (card, ribbon, minimal, glow), 4 animations, custom image or video banner media (also fills empty gaps in the image track, toggleable), editable closing card, render-link export via URL params
-- Theme studio (🎨 Theme): 4 lyric-panel templates x 3 variants each, 8 color palettes, 4 font sets — permute freely; Sakura · Marshmallow · scallop defaults always kept; render-link export via URL params
+- Project templates (Theme tab): **Studio** (default: cinematic title, aurora backdrop, minimal lyric bar) and **One More Time, One More Chance** (Sakura Romance: animated scenes, 15 built-in film stills, kawaii title card + lyric panel, pink palette, Marshmallow font) — one click applies theme, banner and stills
+- Theme studio: backdrops (Aurora, Bokeh, Soft Waves, Cinema, Sakura Romance), 4 lyric-bar templates x 3 variants, 9 palettes, 5 font sets — mix freely; render-link export via URL params
 - One-click export (⬇ Export): realtime 1080p `.webm` with song audio, recorded in the browser
 - Load lyrics from .js/.json/.txt; `romaji | English` paste format with section-tag/junk stripping
 
@@ -38,6 +39,7 @@ npx playwright install chromium
 node render.mjs --out lyric-video.mp4              # 1920x1080, 30 fps (ffmpeg required)
 node render.mjs --w 1280 --h 720 --fps 24 --out draft.mp4   # quick draft
 node render.mjs --ranges 0-20,120-140 --out test.mp4        # render only parts
+node render.mjs --params "tpl=scallop&pal=Sakura&bd=sakura&st=1&bst=card" --out sakura.mp4   # theme/banner from the studio's Copy render link (text after ?)
 ```
 
 Full length at 1080p/30fps takes roughly 25–40 minutes on a laptop.
@@ -45,7 +47,8 @@ Full length at 1080p/30fps takes roughly 25–40 minutes on a laptop.
 ## Project structure
 
 - `index.html` — studio UI: stage canvas, transport bar, waveform track, image track, tap-to-sync panel
-- `scenes.js` — animated background scenes
+- `scenes.js` — Sakura Romance animated scenes
+- `backdrops.js` — professional procedural backdrops (aurora, bokeh, waves, cinema)
 - `stills.js` — built-in stills list with timings (`s`/`e` seconds)
 - `lyrics.js` — timed lyrics (`window.LYRICS`)
 - `render.mjs` — headless Playwright + ffmpeg MP4 pipeline

@@ -110,6 +110,11 @@ html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
 @media(max-width:900px){#app{display:block;padding:10px}#preview{position:static}#sync{max-height:none;margin-top:14px}#theme{grid-column:auto;max-height:none;margin-top:14px}}
 /* ---- pro editor layout ---- */
 [hidden]{display:none!important}
+.tplcards{display:flex;flex-direction:column;gap:8px}
+.tplcard{display:block;width:100%;text-align:left;border-radius:12px;padding:10px 12px;background:#cdbbff;color:#3a1b44}
+.tplcard b{display:block;font-size:14px}
+.tplcard small{display:block;opacity:.8;font-size:12px;line-height:1.4;font-weight:600}
+.tplcard.sel{background:#ff9cc2;outline:3px solid #ff4f93;outline-offset:1px}
 #c{display:block;width:100%;height:100%;border-radius:0;box-shadow:none;aspect-ratio:auto}
 body.render #c{width:100vw;height:100vh}
 body{background:radial-gradient(1200px 600px at 15% -10%,#3a2d5e 0%,transparent 60%),radial-gradient(1000px 500px at 110% 10%,#4a2a5e 0%,transparent 55%),var(--bg)}
@@ -129,7 +134,7 @@ body{background:radial-gradient(1200px 600px at 15% -10%,#3a2d5e 0%,transparent 
 #bar #time{min-width:92px;text-align:center;font-size:13px}
 button.primary{background:#ff7fae;color:#3a1b44}
 button.primary:hover{background:#ff93bb}
-#inspector{display:flex;flex-direction:column;min-width:0;grid-column:2;grid-row:1;height:var(--rowh)}
+#inspector{display:flex;flex-direction:column;min-width:0;min-height:0;grid-column:2;grid-row:1/3;contain:size}
 #tabbar{display:flex;gap:4px;padding:4px;background:#1b1530;border:1px solid var(--line);border-radius:14px;margin-bottom:var(--gap);flex:none}
 button.tab{flex:1;background:transparent;color:#cfc2e8;border-radius:9px;padding:8px 0;font-size:13px}
 button.tab:hover{background:#2c2547}
@@ -158,7 +163,7 @@ select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px 
 #tbl td input.t{width:64px}
 #tbl td input:not(.t){min-width:90px}
 #tbl button.pv{margin-left:4px}
-#timeline{grid-column:1/-1;grid-row:2;min-width:0;background:#1b1530;border:1px solid var(--line);border-radius:14px;padding:var(--pad)}
+#timeline{grid-column:1;grid-row:2;min-width:0;background:#1b1530;border:1px solid var(--line);border-radius:14px;padding:var(--pad)}
 #timeline #tlhead{display:flex;align-items:center;gap:8px;margin:0 0 10px;opacity:1}
 #timeline #tlhead .sp{flex:1}
 #timeline #tlhead .ttl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
@@ -173,7 +178,7 @@ select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px 
 #imglane .clip{top:6px;bottom:6px}
 #imgedit{margin:8px 0 4px 132px}
 #timeline .tlhint{margin:8px 0 0 132px;font-size:11px;opacity:.55;font-weight:600}
-@media(max-width:1000px){#app{display:block;padding:10px}#preview{height:auto}#monitor{container-type:normal;padding:8px}#stage{width:100%}#inspector{height:auto;margin:var(--gap) 0}#inspector .pane{max-height:none;min-height:0}#timeline{margin-top:var(--gap)}#topbar{flex-wrap:wrap}.trk{grid-template-columns:80px minmax(0,1fr)}#imgedit,#timeline .tlhint{margin-left:0}}
+@media(max-width:1000px){#app{display:block;padding:10px}#preview{height:auto}#monitor{container-type:normal;padding:8px}#stage{width:100%}#inspector{contain:none;height:auto;margin:var(--gap) 0}#inspector .pane{max-height:none;min-height:0}#timeline{margin-top:var(--gap)}#topbar{flex-wrap:wrap}.trk{grid-template-columns:80px minmax(0,1fr)}#imgedit,#timeline .tlhint{margin-left:0}}
 #bmname{flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
@@ -235,7 +240,7 @@ select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px 
       <input type="text" id="bl2" placeholder="Title line 2">
       <input type="text" id="bart" placeholder="Artist (blank to hide)">
       <div class="row">
-        <label>Style <select id="bstyle"><option value="card">Card</option><option value="ribbon">Ribbon</option><option value="minimal">Minimal</option><option value="glow">Glow</option></select></label>
+        <label>Style <select id="bstyle"><option value="cinematic">Cinematic</option><option value="minimal">Minimal</option><option value="ribbon">Ribbon</option><option value="glow">Glow</option><option value="card">Sakura card</option></select></label>
         <label>Animation <select id="banim"><option value="fadeup">Fade up</option><option value="zoom">Zoom pop</option><option value="slide">Slide in</option><option value="fade">Fade</option></select></label>
       </div>
       <div class="row"><label>start <input id="bstart" type="number" step="0.5" min="0"> s</label>
@@ -261,8 +266,11 @@ select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px 
 
   <div id="theme" class="pane" hidden>
     <h3>Theme studio</h3>
-    <small>Defaults (Sakura · Marshmallow · scallop) are always kept. Mix any template, style, palette and font.</small>
-    <div class="grp"><div class="lbl">Template</div><div id="tplRow" class="chips"></div></div>
+    <small>Pick a one-click look, then fine-tune backdrop, lyric bar, palette and font.</small>
+    <div class="grp"><div class="lbl">Project template</div><div id="lookRow" class="tplcards"></div></div>
+    <div class="grp"><div class="lbl">Backdrop</div><div id="bdRow" class="chips"></div>
+      <label class="chk"><input type="checkbox" id="stillsToggle"> Include the 15 built-in film stills on the image track</label></div>
+    <div class="grp"><div class="lbl">Lyric bar template</div><div id="tplRow" class="chips"></div></div>
     <div class="grp"><div class="lbl">Variant</div><div id="vrRow" class="chips"></div></div>
     <div class="grp"><div class="lbl">Palette</div><div id="palRow" class="chips"></div></div>
     <div class="grp"><div class="lbl">Font</div><div id="fontRow" class="chips"></div></div>
@@ -304,6 +312,7 @@ select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px 
 
 <script src="scenes.js"></script>
 <script src="stills.js"></script>
+<script src="backdrops.js"></script>
 <script src="lyrics.js"></script>
 <script>
 'use strict';
@@ -328,6 +337,9 @@ setLyrics(window.LYRICS);
 
 /* ---------------- themes (palette / font / template) ---------------- */
 const PALETTES = [
+  { name:'Studio', rBase:'#8896bd', rFill:'#5aa2ff', eBase:'#7a88ad', eFill:'#7ee0c3', edge:'rgba(8,10,26,0.9)', star:'#ffd24d',
+    panel:['#f4f6fb','#dde3f2'], dots:'rgba(120,140,200,0.18)', border:'#b8c4e2', card:'rgba(255,255,255,0.88)',
+    dash:'#9fb4e8', cardEdge:'#cfd8f0', prog:['#4f8cff','#8b5cf6'], progBg:'#d4dcf0', time:'#9aa8c8', charm:'#6aa5ff', ink:'#1f2a44' },
   { name:'Sakura', rBase:'#a37bc4', rFill:'#ff4f93', eBase:'#7d6a98', eFill:'#18a999', edge:'#ffffff', star:'#ffd24d',
     panel:['#fff3f8','#ffdfeb'], dots:'rgba(255,160,195,0.22)', border:'#ffb0cd', card:'rgba(255,255,255,0.84)',
     dash:'#ff9cc2', cardEdge:'#ffd6e6', prog:['#ff8fb8','#b79bff'], progBg:'#ffd0e2', time:'#b087b7', charm:'#ff7fae', ink:'#4a2a52' },
@@ -354,21 +366,39 @@ const PALETTES = [
     dash:'#5fc2c6', cardEdge:'#bde6e8', prog:['#3fc2c6','#5f8fff'], progBg:'#c2e8ea', time:'#5f93a0', charm:'#ff7fae', ink:'#23444c' },
 ];
 const FONTSETS = [
+  { name:'Studio Sans', fr:'Inter, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans JP", sans-serif', nu:'Inter, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans JP", sans-serif', wr:700, we:600 },
   { name:'Marshmallow', fr:'Fredoka, "Nunito", sans-serif', nu:'Nunito, sans-serif', wr:600, we:700 },
   { name:'Gothic Pop', fr:'"Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif', nu:'"Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif', wr:800, we:700 },
   { name:'Serif Dream', fr:'Georgia, "Times New Roman", serif', nu:'Georgia, "Times New Roman", serif', wr:700, we:700 },
   { name:'Mono Retro', fr:'ui-monospace, "Courier New", monospace', nu:'ui-monospace, "Courier New", monospace', wr:700, we:700 },
 ];
-const TPLNAMES = ['scallop', 'minimal', 'neon', 'paper'];
+const TPLNAMES = ['minimal', 'scallop', 'neon', 'paper'];
 const TPLVARS = { scallop:['Hearts','Gingham','Stars'], minimal:['Dark','Frost','Gradient'], neon:['Glow','Grid','Frame'], paper:['Ruled','Graph','Kraft'] };
-let themeState = { pal:'Sakura', font:'Marshmallow', tpl:'scallop', vr:0 };
+let themeState = { pal:'Studio', font:'Studio Sans', tpl:'minimal', vr:0, bd:'aurora', st:0 };
 let PAL = PALETTES[0];
 function setPalette(name) { PAL = PALETTES.find(p => p.name === name) || PALETTES[0]; themeState.pal = PAL.name; }
 function setFont(name) { const f = FONTSETS.find(f => f.name === name) || FONTSETS[0]; themeState.font = f.name; FR = f.fr; NU = f.nu; WR = f.wr; WE = f.we; LY.forEach(l => { l._lay = 0; }); }
 function setTemplate(name) { themeState.tpl = TPLNAMES.includes(name) ? name : TPLNAMES[0]; themeState.vr = Math.min(themeState.vr, 2); }
+function setStills(on) { themeState.st = +on ? 1 : 0; }
+function setBackdrop(id) { themeState.bd = BACKDROPS.some(b => b.id === id) ? id : 'aurora'; }
 function setVariant(n) { n = Math.round(+n); themeState.vr = n >= 0 && n <= 2 ? n : 0; }
 function getTheme() { return { ...themeState }; }
-function themeToParams() { return { pal:themeState.pal, font:themeState.font, tpl:themeState.tpl, vr:String(themeState.vr) }; }
+function themeToParams() { return { pal:themeState.pal, font:themeState.font, tpl:themeState.tpl, vr:String(themeState.vr), bd:themeState.bd, st:String(themeState.st) }; }
+
+/* Full project templates: theme + title banner + built-in stills in one click */
+const PROJECT_TEMPLATES = [
+  { id: 'studio', name: 'Studio', desc: 'Clean cinematic default: aurora backdrop, minimal lyric bar, your own images.',
+    theme: { bd: 'aurora', tpl: 'minimal', vr: 0, pal: 'Studio', font: 'Studio Sans', st: 0 },
+    banner: { style: 'cinematic', anim: 'fadeup', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
+  { id: 'omtomc', name: 'One More Time, One More Chance', desc: 'Sakura Romance: animated scenes, the 15 built-in film stills, kawaii title card and lyric panel.',
+    theme: { bd: 'sakura', tpl: 'scallop', vr: 0, pal: 'Sakura', font: 'Marshmallow', st: 1 },
+    banner: { style: 'card', anim: 'fadeup', l1: 'One More Time,', l2: 'One More Chance', artist: 'Masayoshi Yamazaki', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } }
+];
+function applyProjectTemplate(id) {
+  const t = PROJECT_TEMPLATES.find(x => x.id === id); if (!t) return;
+  setBackdrop(t.theme.bd); setTemplate(t.theme.tpl); setVariant(t.theme.vr); setPalette(t.theme.pal); setFont(t.theme.font); setStills(t.theme.st);
+  Object.assign(BANNER, t.banner);
+}
 
 /* ---------------- text helpers ---------------- */
 let FR, NU, WR = 600, WE = 700;
@@ -439,9 +469,14 @@ function lyricBlock(c, t) {
     c.font = `${WR} 46px ${FR}`; c.fillStyle = PAL.rBase; c.fillText('Your lyrics appear here', 960, 150);
     c.globalAlpha = 0.85; c.font = `${WE} 24px ${NU}`; c.fillStyle = PAL.eBase; c.fillText('Open the Lyrics tab to paste and tap-sync', 960, 196); c.restore();
   } else {
-    const cols = [PAL.prog[0], PAL.prog[1], '#7fd6c4'];
-    cols.forEach((col, i) => { c.fillStyle = col; c.beginPath(); circ(c, 900 + i * 60, 160 - Math.abs(Math.sin(t * 4 + i * 0.7)) * 26, 13); c.fill(); });
-    mochi(c, 1090, 190, 26, t);
+    if (themeState.tpl === 'scallop') {
+      const cols = [PAL.prog[0], PAL.prog[1], '#7fd6c4'];
+      cols.forEach((col, i) => { c.fillStyle = col; c.beginPath(); circ(c, 900 + i * 60, 160 - Math.abs(Math.sin(t * 4 + i * 0.7)) * 26, 13); c.fill(); });
+      mochi(c, 1090, 190, 26, t);
+    } else {
+      for (let i = 0; i < 7; i++) { const hgt = 14 + (0.5 + 0.5 * Math.sin(t * 3.2 + i * 0.9)) * 44; c.fillStyle = i % 2 ? PAL.prog[1] : PAL.prog[0]; c.globalAlpha = 0.85; c.beginPath(); c.roundRect(900 + i * 20, 168 - hgt / 2, 10, hgt, 5); c.fill(); }
+      c.globalAlpha = 1;
+    }
   }
 }
 function progCard(c, t, D) {
@@ -521,12 +556,12 @@ function drawBottom(c, t, D) {
 /* ---------------- title banner (editable; URL params b1 b2 ba bs bd bshow bst ban bend bendshow) ---------------- */
 const BANNER = {
   show: P.get('bshow') !== '0',
-  l1: P.has('b1') ? P.get('b1') : 'One More Time,',
-  l2: P.has('b2') ? P.get('b2') : 'One More Chance',
-  artist: P.has('ba') ? P.get('ba') : 'Masayoshi Yamazaki',
+  l1: P.has('b1') ? P.get('b1') : 'Song Title',
+  l2: P.has('b2') ? P.get('b2') : '',
+  artist: P.has('ba') ? P.get('ba') : 'Artist Name',
   start: Math.max(0, +(P.get('bs') || 0)),
   dur: Math.max(1, +(P.get('bd') || 8)),
-  style: ['card', 'ribbon', 'minimal', 'glow'].includes(P.get('bst')) ? P.get('bst') : 'card',
+  style: ['cinematic', 'card', 'ribbon', 'minimal', 'glow'].includes(P.get('bst')) ? P.get('bst') : 'cinematic',
   anim: ['fadeup', 'zoom', 'slide', 'fade'].includes(P.get('ban')) ? P.get('ban') : 'fadeup',
   media: null, mkind: '', mname: '', fit: 'cover', dim: 0.25, textOver: true, fillGaps: true,
   endShow: P.get('bendshow') !== '0',
@@ -559,7 +594,7 @@ function drawBannerMedia(c, t, a, ken) {
 /* how much of the top panel is covered by a still / uploaded clip at time t (0..1) */
 function clipCoverage(t) {
   let m = 0;
-  if (typeof STILLS !== 'undefined' && typeof stillImgs !== 'undefined') {
+  if (themeState.st && typeof STILLS !== 'undefined' && typeof stillImgs !== 'undefined') {
     const k = DUR / STILLS_REF;
     for (const S of STILLS) {
       if (!stillImgs[S.f]) continue;
@@ -592,12 +627,22 @@ function bannerText(c, o) {
     if (o.stroke) { c.strokeStyle = o.stroke; c.lineWidth = 16; c.strokeText(L.t, 960, y0 + i * 90); }
     c.fillStyle = L.col; c.fillText(L.t, 960, y0 + i * 90); c.restore();
   });
-  if (BANNER.artist) { c.font = `${WE} 36px ${NU}`; c.fillStyle = o.ca; c.fillText(BANNER.artist, 960, y0 + lines.length * 90 - 42); }
+  if (BANNER.artist) {
+    c.save(); c.font = `${WE} ${o.upper ? 30 : 36}px ${NU}`; c.fillStyle = o.ca;
+    if (o.spacing && 'letterSpacing' in c) c.letterSpacing = o.spacing + 'px';
+    if (o.glow) { c.shadowColor = o.glow; c.shadowBlur = 18; }
+    c.fillText(o.upper ? BANNER.artist.toUpperCase() : BANNER.artist, 960, y0 + lines.length * 90 - (o.upper ? 34 : 42)); c.restore();
+  }
   c.textAlign = 'left';
 }
 function drawBannerCard(c, t) {
   const st = BANNER.style, over = !!BANNER.media;
-  if (st === 'card') {
+  if (st === 'cinematic') {
+    const n = (BANNER.l1 ? 1 : 0) + (BANNER.l2 ? 1 : 0), by = n > 1 ? 196 : 244;
+    c.fillStyle = grad(c, 900, 0, 1020, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.fillRect(900, by, 120, 5);
+    bannerText(c, { c1: '#ffffff', c2: '#dfe6ff', ca: '#b9c6e8', glow: 'rgba(0,0,0,0.6)', upper: true, spacing: 8 });
+    c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(760, by + (n > 1 ? 290 : 232), 400, 2);
+  } else if (st === 'card') {
     c.fillStyle = over ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.80)'; c.beginPath(); c.roundRect(360, 190, 1200, 290, 60); c.fill();
     c.strokeStyle = PAL.dash; c.lineWidth = 5; c.setLineDash([16, 12]); c.beginPath(); c.roundRect(378, 208, 1164, 254, 46); c.stroke(); c.setLineDash([]);
     bannerText(c, { c1: PAL.rFill, c2: PAL.rBase, ca: PAL.eBase, stroke: '#fff' });
@@ -642,14 +687,20 @@ function drawOverlay(c, t, D) {
   const b = BANNER.endShow ? ease(clamp((t - (D - 9)) / 1.5)) : 0; // closing card
   if (b > 0.01 && BANNER.endText) {
     c.save(); c.globalAlpha = b; c.textAlign = 'center'; c.lineJoin = 'round';
-    c.font = `${WR} 70px ${FR}`; c.strokeStyle = '#fff'; c.lineWidth = 14; c.strokeText(BANNER.endText, 960, 360); c.fillStyle = PAL.rFill; c.fillText(BANNER.endText, 960, 360);
-    c.fillStyle = PAL.charm; heartPath(c, 960, 420, 26 + Math.sin(t * 4) * 3); c.fill();
+    c.font = `${WR} 70px ${FR}`;
+    if (themeState.bd === 'sakura') {
+      c.strokeStyle = '#fff'; c.lineWidth = 14; c.strokeText(BANNER.endText, 960, 360); c.fillStyle = PAL.rFill; c.fillText(BANNER.endText, 960, 360);
+      c.fillStyle = PAL.charm; heartPath(c, 960, 420, 26 + Math.sin(t * 4) * 3); c.fill();
+    } else {
+      c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 24; c.fillStyle = '#fff'; c.fillText(BANNER.endText, 960, 360); c.shadowBlur = 0;
+      c.fillStyle = grad(c, 860, 0, 1060, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.fillRect(860, 396, 200, 4);
+    }
     c.restore(); c.textAlign = 'left';
   }
 }
 
 /* theme init from URL (?pal=&font=&tpl=; unknown names fall back to defaults) */
-setPalette(P.get('pal') || 'Sakura'); setFont(P.get('font') || 'Marshmallow'); setTemplate(P.get('tpl') || 'scallop'); setVariant(P.get('vr') || 0);
+setPalette(P.get('pal') || 'Studio'); setFont(P.get('font') || 'Studio Sans'); setTemplate(P.get('tpl') || 'minimal'); setVariant(P.get('vr') || 0); setBackdrop(P.get('bd') || 'aurora'); setStills(P.get('st') || 0);
 
 /* ---------------- frame ---------------- */
 let UCLIPS = []; // session image clips: {id,name,img,s,e} in absolute song seconds
@@ -728,12 +779,15 @@ if (!RENDER) {
   }
 
   /* ----- title banner editor ----- */
-  $('bshow').checked = BANNER.show;
-  $('bl1').value = BANNER.l1; $('bl2').value = BANNER.l2; $('bart').value = BANNER.artist;
-  $('bstart').value = BANNER.start; $('bdur').value = BANNER.dur;
-  $('bstyle').value = BANNER.style; $('banim').value = BANNER.anim; $('bfit').value = BANNER.fit;
-  $('bdim').value = BANNER.dim; $('btextover').checked = BANNER.textOver;
-  $('bendshow').checked = BANNER.endShow; $('bend').value = BANNER.endText;
+  function syncBannerInputs() {
+    $('bshow').checked = BANNER.show;
+    $('bl1').value = BANNER.l1; $('bl2').value = BANNER.l2; $('bart').value = BANNER.artist;
+    $('bstart').value = BANNER.start; $('bdur').value = BANNER.dur;
+    $('bstyle').value = BANNER.style; $('banim').value = BANNER.anim; $('bfit').value = BANNER.fit;
+    $('bdim').value = BANNER.dim; $('btextover').checked = BANNER.textOver;
+    $('bendshow').checked = BANNER.endShow; $('bend').value = BANNER.endText;
+  }
+  syncBannerInputs();
   $('bshow').onchange = e => { BANNER.show = e.target.checked; };
   $('bl1').oninput = e => { BANNER.l1 = e.target.value; };
   $('bl2').oninput = e => { BANNER.l2 = e.target.value; };
@@ -776,7 +830,7 @@ if (!RENDER) {
     const panel = $('theme');
     if (typeof PALETTES === 'undefined' || typeof FONTSETS === 'undefined' || typeof TPLNAMES === 'undefined' ||
         typeof setPalette !== 'function' || typeof setFont !== 'function' || typeof setTemplate !== 'function' ||
-        typeof getTheme !== 'function' || typeof themeToParams !== 'function' || typeof BANNER === 'undefined') {
+        typeof getTheme !== 'function' || typeof themeToParams !== 'function' || typeof BANNER === 'undefined' || typeof BACKDROPS === 'undefined') {
       if (panel) panel.hidden = true;
       return;
     }
@@ -787,6 +841,9 @@ if (!RENDER) {
       $('tplRow').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.v === th.tpl));
       $('palRow').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.v === th.pal));
       $('fontRow').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.v === th.font));
+      $('bdRow').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.v === th.bd));
+      $('stillsToggle').checked = !!th.st;
+      $('lookRow').querySelectorAll('.tplcard').forEach(x => { const t = PROJECT_TEMPLATES.find(p => p.id === x.dataset.id); x.classList.toggle('sel', Object.keys(t.theme).every(k => th[k] === t.theme[k])); });
       buildVariants(th);
     }
     function buildVariants(th) {
@@ -795,6 +852,17 @@ if (!RENDER) {
         names.forEach((n, i) => { const b = document.createElement('button'); b.className = 'swatch'; b.dataset.v = i; b.textContent = n; b.onclick = () => { setVariant(i); refreshSel(); }; row.appendChild(b); }); }
       row.querySelectorAll('button').forEach(x => x.classList.toggle('sel', +x.dataset.v === th.vr));
     }
+    PROJECT_TEMPLATES.forEach(t => {
+      const b = document.createElement('button'); b.className = 'tplcard'; b.dataset.id = t.id;
+      b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = t.name; b.lastChild.textContent = t.desc;
+      b.onclick = () => { applyProjectTemplate(t.id); syncBannerInputs(); refreshLane(); refreshSel(); };
+      $('lookRow').appendChild(b);
+    });
+    $('stillsToggle').onchange = e => { setStills(e.target.checked); refreshLane(); refreshSel(); };
+    BACKDROPS.forEach(bd => {
+      const b = document.createElement('button'); b.className = 'swatch'; b.dataset.v = bd.id; b.textContent = bd.name;
+      b.onclick = () => { setBackdrop(bd.id); refreshSel(); }; $('bdRow').appendChild(b);
+    });
     TPLNAMES.forEach(n => {
       const b = document.createElement('button');
       b.className = 'swatch'; b.dataset.v = n;
@@ -907,7 +975,7 @@ if (!RENDER) {
   const absOf = st => ({ s: st.s * kScale(), e: st.e * kScale() });
   function allClips() {
     const out = [];
-    if (typeof STILLS !== 'undefined') STILLS.forEach((st, idx) => {
+    if (themeState.st && typeof STILLS !== 'undefined') STILLS.forEach((st, idx) => {
       const a = absOf(st);
       out.push({ kind: 'still', idx, name: String(st.f).split('/').pop(), src: st.f, s: a.s, e: a.e });
     });
@@ -1148,7 +1216,7 @@ if (!RENDER) {
     if (ready) {
       const t = AUD.currentTime || 0;
       POSTER = AUD.paused && !(XREC && XREC.state !== 'inactive');
-      try { draw(t); } catch (err) { if (!loopErr) { loopErr = true; const eb = $('errbar'); eb.hidden = false; eb.textContent = 'Stage draw error: ' + err.message; console.error(err); } }
+      try { draw(t); if (loopErr) { loopErr = false; $('errbar').hidden = true; } } catch (err) { if (!loopErr) { loopErr = true; const eb = $('errbar'); eb.hidden = false; eb.textContent = 'Stage draw error: ' + err.message; console.error(err); } }
       try { drawWave(t); drawRuler(t); drawLyLane(t); updateLanePlay(t); updateSyncPlayback(t); } catch (err) { console.error(err); }
       if (document.activeElement !== seek) seek.value = t;
       const lab = fmt(t) + ' / ' + fmt(DUR); tl.textContent = lab; $('wtime').textContent = lab;

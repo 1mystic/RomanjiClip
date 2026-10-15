@@ -4,6 +4,7 @@
 //   --w 1920 --h 1080   resolution             (default 1920x1080)
 //   --fps 30            frame rate             (default 30)
 //   --ranges 0-20,100-110   only render these second-ranges (preview/tour)
+//   --params "pal=Sakura&tpl=scallop&bd=sakura&b1=Title"   theme/banner query (use the studio's Copy render link, part after ?)
 //   --stills 20,90,150  just save PNG stills at those times to ./out_stills
 import { chromium } from 'playwright';
 import http from 'http';
@@ -29,7 +30,7 @@ const port = server.address().port;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox', '--disable-gpu'] });
 const page = await browser.newPage({ viewport: { width: W, height: H } });
 page.on('pageerror', e => console.error('page error:', e.message));
-await page.goto(`http://localhost:${port}/index.html?render=1&w=${W}&h=${H}&dur=${DUR}`);
+await page.goto(`http://localhost:${port}/index.html?render=1&w=${W}&h=${H}&dur=${DUR}${a.params ? '&' + String(a.params).replace(/^[?&]/, '') : ''}`);
 await page.evaluate(() => window.ready);
 const grab = t => page.evaluate(t => { window.renderFrame(t); return document.getElementById('c').toDataURL('image/jpeg', 0.94).slice(23); }, t);
 

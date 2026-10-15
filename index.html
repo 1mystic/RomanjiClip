@@ -179,7 +179,85 @@ select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px 
 #imgedit{margin:8px 0 4px 132px}
 #timeline .tlhint{margin:8px 0 0 132px;font-size:11px;opacity:.55;font-weight:600}
 @media(max-width:1000px){#app{display:block;padding:10px}#preview{height:auto}#monitor{container-type:normal;padding:8px}#stage{width:100%}#inspector{contain:none;height:auto;margin:var(--gap) 0}#inspector .pane{max-height:none;min-height:0}#timeline{margin-top:var(--gap)}#topbar{flex-wrap:wrap}.trk{grid-template-columns:80px minmax(0,1fr)}#imgedit,#timeline .tlhint{margin-left:0}}
-#bmname{flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bmname{flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:8px 0 12px}
+/* ---- inspector panes: consistent structure ---- */
+.phead{margin-bottom:12px}
+.phead h3{margin:0;font-size:16px}
+.phead .sub{margin:4px 0 0;font-size:12px;line-height:1.5;opacity:.7;font-weight:600}
+.keys{display:flex;gap:14px;margin-top:8px;font-size:11px;opacity:.85}
+kbd{font:700 10px Nunito,sans-serif;background:#1b1530;border:1px solid #ffffff2a;border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+.grp .lbl{display:flex;align-items:center;gap:8px}
+.grp .lbl.sub2{margin-top:12px}
+.step{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ff7fae;color:#3a1b44;font-size:11px;letter-spacing:0}
+.fld{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#cdbfe8}
+.fld small{text-transform:none;letter-spacing:0;opacity:.7;font-weight:600}
+.fld input,.fld select,.fld textarea,.grp input[type=text]{width:100%;margin:0;text-transform:none;letter-spacing:0}
+.fld input:not([type=range]),.fld select,.fld textarea{border:1px solid #cdbbff;border-radius:8px;background:#fff8fb;color:#4a2a52;padding:8px 10px;font:600 13px Nunito,sans-serif}
+.fld input[type=range]{padding:0;height:30px}
+#inspector .pane textarea{height:84px;resize:vertical;line-height:1.4}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+.btnrow button,.btnrow label.btn{display:flex;align-items:center;justify-content:center;width:100%;padding:9px 12px;font-size:12px;text-align:center}
+.tapgrid #tap{grid-column:1/-1;font-size:15px;letter-spacing:.08em;padding:10px 16px}
+.tapgrid{margin:0 0 12px}
+#tap{background:#ff7fae;color:#3a1b44;transition:background .18s ease,box-shadow .18s ease,transform .1s ease,color .18s ease}
+#tap:hover{background:#ff4f93;color:#fff;box-shadow:0 6px 20px rgba(255,79,147,.45)}
+#tap:active,#tap.hit{background:#ffd24d;color:#3a1b44;box-shadow:0 0 0 4px rgba(255,210,77,.35);transform:scale(.985)}
+#inspector .fld input:not([type=range]),#inspector .fld select,#inspector .fld textarea{width:100%}
+.grp .fg{margin-top:0}
+#playline{margin:0 0 10px;padding:10px 12px;min-height:0}
+#nowline{margin-top:10px;padding:9px 12px;min-height:0;font-size:13px}
+.pane .grp>.row{margin:0 0 8px}
+.pane .grp>small{display:block;margin-top:6px}
+.chips{gap:6px}
+.chips.g2{display:grid;grid-template-columns:1fr 1fr}.chips.g3{display:grid;grid-template-columns:repeat(3,1fr)}.chips.g4{display:grid;grid-template-columns:repeat(4,1fr)}
+.chips .swatch{justify-content:center;padding:7px 8px;white-space:nowrap}
+.chips.g2 .swatch{justify-content:space-between}
+.tplcards{margin-bottom:2px}
+code{background:#1b1530;border-radius:5px;padding:1px 5px;font-size:11px}
+#tpmsg{min-height:16px}
+/* per-line timings: two-row cards instead of a cramped table */
+#tablewrap{height:auto;max-height:360px;min-height:150px;padding:0;overflow:auto}
+#tbl{display:block;width:100%;font-size:13px}
+#tbl tbody{display:block}
+#tbl tr:first-child{display:none}
+#tbl tr{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 8px;padding:9px 10px;border-bottom:1px solid #eadff0;border-left:4px solid transparent}
+#tbl tr.active{background:#ffe0ec;border-left-color:#ff4f93}
+#tbl tr.active td,#tbl tr.active td:first-child{background:none;border-left:0}
+#tbl td{display:flex;flex-direction:column;gap:2px;padding:0;min-width:0}
+#tbl td::before{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9a7fb0}
+#tbl td:nth-child(1){flex-direction:row;align-items:flex-end;gap:6px;font-weight:800;color:#6b4a7a;min-width:46px}
+#tbl td:nth-child(2)::before{content:'Start (s)'}
+#tbl td:nth-child(3)::before{content:'End (s)'}
+#tbl td:nth-child(4),#tbl td:nth-child(5){grid-column:1/-1}
+#tbl td:nth-child(4)::before{content:'Romaji'}
+#tbl td:nth-child(5)::before{content:'English'}
+#tbl td input,#tbl td input.t,#tbl td input:not(.t){width:100%;min-width:0}
+/* ---- dark translucent form fields (theme-matched) ---- */
+#app .pane,#app #imgedit{color-scheme:dark}
+#app .pane input:not([type=range]):not([type=checkbox]):not([type=file]),#app .pane textarea,#app .pane select,#app #imgedit input:not([type=range]){
+  background:rgba(8,5,22,.55);color:#efe8ff;border:1px solid rgba(205,187,255,.26);border-radius:8px;box-shadow:inset 0 1px 2px rgba(0,0,0,.35);transition:border-color .15s,box-shadow .15s,background .15s}
+#app .pane input:not([type=range]):not([type=checkbox]):not([type=file]):hover,#app .pane textarea:hover,#app .pane select:hover{border-color:rgba(205,187,255,.5)}
+#app .pane input:not([type=range]):not([type=checkbox]):not([type=file]):focus,#app .pane textarea:focus,#app .pane select:focus,#app #imgedit input:focus{
+  outline:0;border-color:#ff7fae;background:rgba(8,5,22,.75);box-shadow:0 0 0 3px rgba(255,127,174,.28)}
+#app .pane ::placeholder{color:rgba(239,232,255,.38);font-weight:600}
+#app .pane select option{background:#241b39;color:#efe8ff}
+#app .pane input[type=checkbox]{accent-color:#ff7fae}
+#nowline{background:rgba(8,5,22,.55);color:#efe8ff;border:1px solid rgba(205,187,255,.2)}
+#tablewrap{background:rgba(8,5,22,.45);color:#efe8ff;border:1px solid rgba(205,187,255,.2)}
+#tbl tr{border-bottom-color:rgba(255,255,255,.08)}
+#tbl tr.active{background:rgba(255,127,174,.16);border-left-color:#ff7fae}
+#tbl td::before{color:#a695c9}
+#tbl td:nth-child(1){color:#d9cdf2}
+#tbl tr.active input{background:rgba(8,5,22,.75)}
+/* ---- minimal inspector scrollbars: slim, visible only on hover ---- */
+#inspector .pane,#tablewrap{scrollbar-width:thin;scrollbar-color:transparent transparent;scrollbar-gutter:stable}
+#inspector .pane:hover,#tablewrap:hover{scrollbar-color:rgba(255,127,174,.55) transparent}
+#inspector .pane::-webkit-scrollbar,#tablewrap::-webkit-scrollbar{width:6px;height:6px}
+#inspector .pane::-webkit-scrollbar-track,#tablewrap::-webkit-scrollbar-track{background:transparent;margin:10px 0}
+#inspector .pane::-webkit-scrollbar-thumb,#tablewrap::-webkit-scrollbar-thumb{background:transparent;border:0;border-radius:6px;min-height:24px}
+#inspector .pane:hover::-webkit-scrollbar-thumb,#tablewrap:hover::-webkit-scrollbar-thumb{background:rgba(255,127,174,.55)}
+#inspector .pane::-webkit-scrollbar-thumb:hover,#tablewrap::-webkit-scrollbar-thumb:hover{background:#ff7fae}
 </style>
 </head>
 <body>
@@ -212,76 +290,92 @@ select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px 
   </nav>
 
   <div id="sync" class="pane">
-    <div id="synchead"><div><h3>Tap-to-sync lyrics</h3><small>Keep this panel open while the preview plays.</small></div><small>Space = stamp<br>Backspace = undo</small></div>
-    <small>Paste one line per row as <b>romaji | English</b>. Press “Start”, then tap <b>Space</b> (or the big button) the moment each line begins.</small>
-    <div id="playline"><b>Current playback</b><span>—</span></div>
-    <textarea id="paste" placeholder="romaji line | English line&#10;romaji line | English line"></textarea>
-    <small>Or paste romaji above and English here (paired line by line). Section tags like [Chorus] and link junk are stripped.</small>
-    <textarea id="paste2" placeholder="English lines (optional, one per romaji line)"></textarea>
-    <div class="row">
-      <button id="start" class="primary">▶ Start tapping</button>
-      <label>from <input id="from" type="number" value="0" step="0.5"> s</label>
-      <label>latency <input id="lat" type="number" value="0.12" step="0.02"> s</label>
-      <button id="tap" class="alt">TAP ♡</button>
-      <button id="undo" class="alt">↶ Undo</button>
-    </div>
-    <div id="nowline">—</div>
-    <div class="row"><b>Timings</b> <small>click a row to pause + edit, ▶ previews</small>
-      <button id="apply">Apply</button><button id="dl" class="alt">⬇ lyrics.js</button></div>
-    <div id="tablewrap"><table id="tbl"></table></div>
+    <div class="phead"><h3>Lyrics &amp; timing</h3>
+      <p class="sub">Paste your lyrics, tap-sync them to the song, then fine-tune every line.</p>
+      <div class="keys"><span><kbd>Space</kbd> stamp line</span><span><kbd>Backspace</kbd> undo</span></div></div>
+
+    <div class="grp"><div class="lbl"><span class="step">1</span>Paste lyrics</div>
+      <label class="fld">Romaji <small>or “romaji | English” on each line</small>
+        <textarea id="paste" placeholder="kimi no na wa | What is your name&#10;mou ichido | One more time"></textarea></label>
+      <label class="fld">English <small>optional, one line per romaji line</small>
+        <textarea id="paste2" placeholder="English lines"></textarea></label>
+      <small>Section tags like [Chorus] and link junk are stripped automatically.</small></div>
+
+    <div class="grp"><div class="lbl"><span class="step">2</span>Tap to sync</div>
+      <div id="playline"><b>Now playing</b><span>—</span></div>
+      <div class="btnrow tapgrid"><button id="start" class="primary">▶ Start tapping</button><button id="undo" class="alt">↶ Undo</button><button id="tap">TAP ♡</button></div>
+      <div class="fg"><label class="fld">Start from (s)<input id="from" type="number" value="0" step="0.5"></label>
+        <label class="fld">Tap latency (s)<input id="lat" type="number" value="0.12" step="0.02"></label></div>
+      <div id="nowline">—</div></div>
+
+    <div class="grp"><div class="lbl"><span class="step">3</span>Fine-tune timings</div>
+      <div class="row"><small>Click a row to pause and edit · ▶ previews the line</small></div>
+      <div id="tablewrap"><table id="tbl"></table></div>
+      <div class="btnrow"><button id="apply">Apply changes</button><button id="dl" class="alt">⬇ Download lyrics.js</button></div></div>
   </div>
 
   <div id="bannerPane" class="pane" hidden>
-    <h3>Title banner</h3>
-    <small>The opening card shown over the stage. Edit text, style and timing, or replace it with your own image/video.</small>
-    <div class="grp">
+    <div class="phead"><h3>Title banner</h3>
+      <p class="sub">The opening card over the stage. Edit text, style and timing, or replace it with your own image or video.</p></div>
+
+    <div class="grp"><div class="lbl">Title card</div>
       <label class="chk"><input type="checkbox" id="bshow" checked> Show title banner</label>
-      <input type="text" id="bl1" placeholder="Title line 1">
-      <input type="text" id="bl2" placeholder="Title line 2">
-      <input type="text" id="bart" placeholder="Artist (blank to hide)">
-      <div class="row">
-        <label>Style <select id="bstyle"><option value="cinematic">Cinematic</option><option value="minimal">Minimal</option><option value="ribbon">Ribbon</option><option value="glow">Glow</option><option value="card">Sakura card</option></select></label>
-        <label>Animation <select id="banim"><option value="fadeup">Fade up</option><option value="zoom">Zoom pop</option><option value="slide">Slide in</option><option value="fade">Fade</option></select></label>
-      </div>
-      <div class="row"><label>start <input id="bstart" type="number" step="0.5" min="0"> s</label>
-        <label>duration <input id="bdur" type="number" step="0.5" min="1"> s</label></div>
-    </div>
-    <div class="grp">
-      <div class="lbl">Custom banner media</div>
-      <div class="row"><label class="btn">Upload image / video<input id="bmedia" type="file" accept="image/*,video/*" hidden></label>
-        <button id="bmediaclear" class="alt" disabled>Remove</button><span id="bmname" class="muted">built-in card only</span></div>
-      <div class="row"><label>Fit <select id="bfit"><option value="cover">Cover</option><option value="contain">Contain</option></select></label>
-        <label>Dim <input id="bdim" type="range" min="0" max="0.8" step="0.05" value="0.25"></label></div>
+      <label class="fld">Title <input type="text" id="bl1" placeholder="Song title"></label>
+      <label class="fld">Subtitle <input type="text" id="bl2" placeholder="Optional second line"></label>
+      <label class="fld">Artist <input type="text" id="bart" placeholder="Artist name (blank to hide)"></label>
+      <div class="fg">
+        <label class="fld">Style <select id="bstyle"><option value="cinematic">Cinematic</option><option value="minimal">Minimal</option><option value="ribbon">Ribbon</option><option value="glow">Glow</option><option value="card">Sakura card</option></select></label>
+        <label class="fld">Animation <select id="banim"><option value="fadeup">Fade up</option><option value="zoom">Zoom pop</option><option value="slide">Slide in</option><option value="fade">Fade</option></select></label>
+        <label class="fld">Start (s) <input id="bstart" type="number" step="0.5" min="0"></label>
+        <label class="fld">Duration (s) <input id="bdur" type="number" step="0.5" min="1"></label>
+      </div></div>
+
+    <div class="grp"><div class="lbl">Custom banner media</div>
+      <div class="btnrow"><label class="btn block">Upload image / video<input id="bmedia" type="file" accept="image/*,video/*" hidden></label><button id="bmediaclear" class="alt" disabled>Remove</button></div>
+      <div id="bmname" class="muted">built-in card only</div>
+      <div class="fg"><label class="fld">Fit <select id="bfit"><option value="cover">Cover</option><option value="contain">Contain</option></select></label>
+        <label class="fld">Dim <input id="bdim" type="range" min="0" max="0.8" step="0.05" value="0.25"></label></div>
       <label class="chk"><input type="checkbox" id="btextover" checked> Show title text over media</label>
-      <label class="chk"><input type="checkbox" id="bfill" checked> Fill empty gaps in the image track with this media</label>
-    </div>
-    <div class="grp">
-      <div class="lbl">Closing card</div>
-      <label class="chk"><input type="checkbox" id="bendshow" checked> Show closing card (last 9s)</label>
-      <input type="text" id="bend" placeholder="Closing text">
-    </div>
-    <div class="row"><button id="bprev" class="primary">▶ Preview banner</button><button id="bcopy" class="alt">Copy render link</button></div>
-    <small>Uploaded media is session-only (the render link carries text/style/timing, not files).</small>
+      <label class="chk"><input type="checkbox" id="bfill" checked> Fill empty gaps in the image track with this media</label></div>
+
+    <div class="grp"><div class="lbl">Closing card</div>
+      <label class="chk"><input type="checkbox" id="bendshow" checked> Show closing card (last 9 s)</label>
+      <label class="fld">Text <input type="text" id="bend" placeholder="Closing text"></label></div>
+
+    <div class="btnrow"><button id="bprev" class="primary">▶ Preview banner</button><button id="bcopy" class="alt">Copy render link</button></div>
+    <small>Uploaded media is session-only — save it with a template file (Theme tab) or the render link carries text, style and timing only.</small>
   </div>
 
   <div id="theme" class="pane" hidden>
-    <h3>Theme studio</h3>
-    <small>Pick a one-click look, then fine-tune backdrop, lyric bar, palette and font.</small>
-    <div class="grp"><div class="lbl">Project template</div><div id="lookRow" class="tplcards"></div></div>
-    <div class="grp"><div class="lbl">Backdrop</div><div id="bdRow" class="chips"></div>
-      <label class="chk"><input type="checkbox" id="stillsToggle"> Include the 15 built-in film stills on the image track</label></div>
-    <div class="grp"><div class="lbl">Lyric bar template</div><div id="tplRow" class="chips"></div></div>
-    <div class="grp"><div class="lbl">Variant</div><div id="vrRow" class="chips"></div></div>
-    <div class="grp"><div class="lbl">Palette</div><div id="palRow" class="chips"></div></div>
-    <div class="grp"><div class="lbl">Font</div><div id="fontRow" class="chips"></div></div>
-    <div class="row"><button id="tcopy" class="alt">Copy render link</button></div>
+    <div class="phead"><h3>Theme studio</h3>
+      <p class="sub">Start from a project template, then fine-tune backdrop, lyric bar, palette and font.</p></div>
+
+    <div class="grp"><div class="lbl">Project template</div>
+      <div id="lookRow" class="tplcards"></div>
+      <div class="btnrow"><button id="tpexport" class="alt">⬇ Export template file</button><label class="btn block">⬆ Import template file<input id="tpimport" type="file" accept=".json,application/json" hidden></label></div>
+      <label class="chk"><input type="checkbox" id="tplyrics" checked> Include lyrics &amp; timings</label>
+      <label class="chk"><input type="checkbox" id="tpmedia" checked> Embed banner media &amp; uploaded images <small>(larger file)</small></label>
+      <small id="tpmsg"></small></div>
+
+    <div class="grp"><div class="lbl">Backdrop</div><div id="bdRow" class="chips g3"></div>
+      <label class="chk"><input type="checkbox" id="stillsToggle"> Include the 15 built-in film stills</label></div>
+    <div class="grp"><div class="lbl">Lyric bar</div><div id="tplRow" class="chips g4"></div>
+      <div class="lbl sub2">Variant</div><div id="vrRow" class="chips g3"></div></div>
+    <div class="grp"><div class="lbl">Palette</div><div id="palRow" class="chips g2"></div></div>
+    <div class="grp"><div class="lbl">Font</div><div id="fontRow" class="chips g2"></div></div>
+    <div class="btnrow"><button id="tcopy" class="alt">Copy render link</button></div>
   </div>
 
   <div id="expwrap" class="pane" hidden>
-    <h3>Export video</h3>
-    <div id="exphead"><span>Status</span><span id="expstat">ready</span></div>
-    <div class="row"><button id="exprec" class="primary">● Record webm</button><button id="expstop" disabled>■ Stop</button><span id="expprog"></span></div>
-    <small>Records the stage in realtime (1080p video + song audio) and downloads a .webm. Keep this tab visible while recording. For full-quality MP4 use the render links with <b>node render.mjs</b>.</small>
+    <div class="phead"><h3>Export video</h3>
+      <p class="sub">Record the finished video straight from the stage, or render full-quality MP4 offline.</p></div>
+    <div class="grp"><div class="lbl">Browser recording</div>
+      <div id="exphead"><span>Status</span><span id="expstat">ready</span></div>
+      <div class="btnrow"><button id="exprec" class="primary">● Record webm</button><button id="expstop" disabled>■ Stop</button></div>
+      <div id="expprog" class="muted"></div>
+      <small>1080p · 30 fps · song audio. Keep this tab visible while recording.</small></div>
+    <div class="grp"><div class="lbl">Full-quality MP4</div>
+      <small>Use <b>Copy render link</b> (Banner or Theme tab), then run <code>node render.mjs --params "…"</code> with the text after the <code>?</code>. Needs ffmpeg + Playwright.</small></div>
   </div>
 </aside>
 
@@ -812,18 +906,20 @@ if (!RENDER) {
     $('bmname').textContent = 'built-in card only'; $('bmediaclear').disabled = true;
   }
   $('bmediaclear').onclick = clearBannerMedia;
-  $('bmedia').onchange = e => {
-    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    const isVid = f.type.startsWith('video/'), url = URL.createObjectURL(f);
+  function setBannerMedia(url, isVid, name) {
     const el = isVid ? Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto' }) : new Image();
-    el.onerror = () => { URL.revokeObjectURL(url); alert('Could not load that file as an image/video.'); };
+    el.onerror = () => { if (url.startsWith('blob:')) URL.revokeObjectURL(url); alert('Could not load that file as an image/video.'); };
     el.onloadeddata = el.onload = () => {
-      clearBannerMedia(); BANNER.media = el; BANNER.mkind = isVid ? 'video' : 'image'; BANNER.mname = f.name;
-      $('bmname').textContent = f.name; $('bmediaclear').disabled = false;
+      clearBannerMedia(); BANNER.media = el; BANNER.mkind = isVid ? 'video' : 'image'; BANNER.mname = name;
+      $('bmname').textContent = name; $('bmediaclear').disabled = false;
       if (!BANNER.show) { BANNER.show = true; $('bshow').checked = true; }
-      AUD.currentTime = BANNER.start;
     };
     el.src = url;
+  }
+  $('bmedia').onchange = e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    setBannerMedia(URL.createObjectURL(f), f.type.startsWith('video/'), f.name);
+    AUD.currentTime = BANNER.start;
   };
   /* ----- theme studio panel ----- */
   (function themeStudio() {
@@ -893,6 +989,65 @@ if (!RENDER) {
     });
     refreshSel();
     $('tcopy').onclick = copyRenderLink;
+
+    /* ----- template files: export / import the whole project setup ----- */
+    const toDataUrl = async url => { const blob = await (await fetch(url)).blob(); return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); }); };
+    const say = (msg, bad) => { const el = $('tpmsg'); el.textContent = msg; el.style.color = bad ? '#ff9aa8' : ''; };
+    $('tpexport').onclick = async () => {
+      say('Preparing…');
+      try {
+        const T = { app: 'RomanjiClip', version: 1, created: new Date().toISOString(), theme: getTheme(),
+          banner: { show: BANNER.show, l1: BANNER.l1, l2: BANNER.l2, artist: BANNER.artist, start: BANNER.start, dur: BANNER.dur, style: BANNER.style, anim: BANNER.anim,
+            fit: BANNER.fit, dim: BANNER.dim, textOver: BANNER.textOver, fillGaps: BANNER.fillGaps, endShow: BANNER.endShow, endText: BANNER.endText },
+          stills: (typeof STILLS !== 'undefined' ? STILLS : []).map(s => ({ f: s.f, s: s.s, e: s.e, mood: s.mood, zin: s.zin, fx: s.fx, fy: s.fy })) };
+        if ($('tplyrics').checked) T.lyrics = LY.map(l => ({ t: l.t, e: l.e, romaji: l.romaji, en: l.en }));
+        if ($('tpmedia').checked) {
+          if (BANNER.media) T.bannerMedia = { kind: BANNER.mkind, name: BANNER.mname, data: await toDataUrl(BANNER.media.src) };
+          T.clips = [];
+          for (const u of UCLIPS) T.clips.push({ name: u.name, s: u.s, e: u.e, data: await toDataUrl(u.img.src) });
+        }
+        const slug = (BANNER.l1 || 'template').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'template';
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(T)], { type: 'application/json' }));
+        a.download = slug + '.romanjiclip.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        say('Saved ' + a.download);
+      } catch (err) { console.error(err); say('Could not export the template.', true); }
+    };
+    const num = (v, d) => (v !== null && v !== '' && isFinite(+v)) ? +v : d, str = (v, d) => typeof v === 'string' ? v : d, bool = (v, d) => typeof v === 'boolean' ? v : d;
+    async function importTemplate(T) {
+      const th = T.theme || {};
+      setBackdrop(th.bd); setTemplate(th.tpl); setVariant(num(th.vr, 0)); setPalette(th.pal); setFont(th.font); setStills(num(th.st, 0));
+      const b = T.banner || {};
+      Object.assign(BANNER, {
+        show: bool(b.show, true), l1: str(b.l1, ''), l2: str(b.l2, ''), artist: str(b.artist, ''), start: Math.max(0, num(b.start, 0)), dur: Math.max(1, num(b.dur, 8)),
+        style: ['cinematic', 'card', 'ribbon', 'minimal', 'glow'].includes(b.style) ? b.style : 'cinematic',
+        anim: ['fadeup', 'zoom', 'slide', 'fade'].includes(b.anim) ? b.anim : 'fadeup', fit: b.fit === 'contain' ? 'contain' : 'cover',
+        dim: Math.min(0.8, Math.max(0, num(b.dim, 0.25))), textOver: bool(b.textOver, true), fillGaps: bool(b.fillGaps, true),
+        endShow: bool(b.endShow, true), endText: str(b.endText, '')
+      });
+      if (Array.isArray(T.stills) && typeof STILLS !== 'undefined') {
+        const keep = T.stills.map(x => { const o = STILLS.find(s => s.f === x.f); return o ? Object.assign(o, { s: num(x.s, o.s), e: num(x.e, o.e) }) : null; }).filter(Boolean);
+        STILLS.length = 0; keep.forEach(o => STILLS.push(o));
+      }
+      if (Array.isArray(T.lyrics)) { setLyrics(T.lyrics); activeRow = -1; buildTable(); }
+      if (Array.isArray(T.clips)) {
+        UCLIPS.length = 0;
+        for (const c of T.clips) {
+          const img = new Image(); await new Promise(res => { img.onload = res; img.onerror = res; img.src = c.data; });
+          if (img.naturalWidth) UCLIPS.push({ id: ++clipSeq, name: str(c.name, 'image'), img, s: num(c.s, 0), e: num(c.e, 12) });
+        }
+      }
+      if (T.bannerMedia && T.bannerMedia.data) setBannerMedia(T.bannerMedia.data, T.bannerMedia.kind === 'video', str(T.bannerMedia.name, 'banner'));
+      else if (T.bannerMedia === undefined) { /* keep current media when the file carries none */ }
+      syncBannerInputs(); refreshLane(); refreshSel();
+    }
+    $('tpimport').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      try {
+        const T = JSON.parse(await f.text());
+        if (!T || T.app !== 'RomanjiClip' || typeof T.theme !== 'object') throw new Error('not a RomanjiClip template');
+        await importTemplate(T); say('Loaded ' + f.name);
+      } catch (err) { console.error(err); say('That file is not a valid RomanjiClip template.', true); }
+    };
   })();
   function loadLyricsText(s) { try { setLyrics(JSON.parse(s.slice(s.indexOf('['), s.lastIndexOf(']') + 1))); buildTable(); } catch (err) { alert('Could not read that lyrics file'); } }
 
@@ -1245,6 +1400,7 @@ if (!RENDER) {
   $('paste').oninput = $('paste2').oninput = parsePaste;
   $('start').onclick = () => { parsePaste(); if (!S.lines.length) return alert('Paste your lines first (romaji | English)'); S.stamps = []; S.idx = 0; S.on = true; AUD.currentTime = +$('from').value || 0; AUD.play(); nowLine(); };
   function tap() {
+    const tb = $('tap'); tb.classList.add('hit'); setTimeout(() => tb.classList.remove('hit'), 140);
     if (!S.on || S.idx >= S.lines.length) return;
     S.stamps[S.idx] = Math.max(0, +(AUD.currentTime - (+$('lat').value || 0)).toFixed(2)); S.idx++; nowLine();
     if (S.idx >= S.lines.length) { S.on = false; setLyrics(S.lines.map((l, i) => ({ t: S.stamps[i], romaji: l.romaji, en: l.en }))); buildTable(); }

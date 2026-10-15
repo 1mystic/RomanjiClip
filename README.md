@@ -11,6 +11,7 @@ Shipped:
 - Tap-to-sync lyrics (Space = tap, Backspace = undo) + per-line timings table (edit start AND end times, click a row to pause + seek for fine-tuning, ▶ per-row preview, Apply to preview, download lyrics.js)
 - Studio layout: stage + transport, multi-track timeline (ruler, audio waveform, image track, lyric lane), tabbed inspector (Lyrics / Banner / Theme / Export)
 - Editable title banner: text, 4 styles (card, ribbon, minimal, glow), 4 animations, custom image or video banner media (also fills empty gaps in the image track, toggleable), editable closing card, render-link export via URL params
+- Template files: export the whole setup (theme, banner, stills timing, lyrics, optionally embedded banner media + uploaded images) as a `.romanjiclip.json` and import it back from the Theme tab
 - Project templates (Theme tab): **Studio** (default: cinematic title, aurora backdrop, minimal lyric bar) and **One More Time, One More Chance** (Sakura Romance: animated scenes, 15 built-in film stills, kawaii title card + lyric panel, pink palette, Marshmallow font) — one click applies theme, banner and stills
 - Theme studio: backdrops (Aurora, Bokeh, Soft Waves, Cinema, Sakura Romance), 4 lyric-bar templates x 3 variants, 9 palettes, 5 font sets — mix freely; render-link export via URL params
 - One-click export (⬇ Export): realtime 1080p `.webm` with song audio, recorded in the browser
@@ -28,8 +29,9 @@ Coming:
 5. Fine-tune start/end times in the timings table (click a row to pause + jump there, ▶ previews the line), press **Apply** to refresh the preview.
 6. Set the title banner (✎ Title banner at the top of the panel): title, artist, start/duration.
 6. Add images with **+ Add images** on the image track; drag blocks to move, edit start/end in the clip editor.
-7. Preview on the stage canvas; click **Download lyrics.js** and **stills.js** to save your work.
-8. Export: **⬇ Export → ● Record webm** captures the stage in realtime (1080p + song audio) as a downloadable `.webm` — keep the tab visible while it records.
+7. Save your setup as a template file (Theme tab) to reuse it on the next song.
+8. Preview on the stage canvas; click **Download lyrics.js** and **stills.js** to save your work.
+9. Export: **⬇ Export → ● Record webm** captures the stage in realtime (1080p + song audio) as a downloadable `.webm` — keep the tab visible while it records.
 
 ## MP4 render (full quality)
 

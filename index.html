@@ -695,27 +695,54 @@ function drawBannerMedia(c, t, a, ken) {
   c.fillStyle = `rgba(0,0,0,${BANNER.dim})`; c.fillRect(0, 0, TW, TH);
   c.restore(); return true;
 }
-/* how much of the top panel is covered by a still / uploaded clip at time t (0..1) */
+/* ---- image-track fade logic: touching clips crossfade (no dip), short gaps go dark, long gaps may show banner media ---- */
+let SPANS = [];            // every clip's [s,e] in seconds, rebuilt once per frame
+const GAP_DARK_MAX = 3;    // gaps shorter than this fade through a dark gradient instead of showing banner media
+function trackSpans() {
+  const out = [];
+  if (themeState.st && typeof STILLS !== 'undefined' && typeof stillImgs !== 'undefined') {
+    const k = DUR / STILLS_REF;
+    for (const S of STILLS) if (stillImgs[S.f]) out.push({ s: S.s * k, e: S.e * k });
+  }
+  for (const u of UCLIPS) if (u.img && u.img.complete && u.img.naturalWidth) out.push({ s: u.s, e: u.e });
+  return out;
+}
+function clipFadeInfo(s, e) {
+  const T = 0.05;
+  return { atStart: s <= T, atEnd: e >= DUR - T, touchNext: SPANS.some(o => o.s > s + T && o.s <= e + T) };
+}
+/* opacity of a clip at time t: fade in unless it opens the track; fade out unless something follows it directly (then it is held while the next one fades in over it) */
+function clipAlphaAt(s, e, t, fade, smooth) {
+  const f = smooth ? ease : v => v, i = clipFadeInfo(s, e);
+  if (t < s || t > e + (i.touchNext ? fade : 0)) return 0;
+  return (i.atStart ? 1 : f(clamp((t - s) / fade))) * ((i.touchNext || i.atEnd) ? 1 : f(clamp((e - t) / fade)));
+}
 function clipCoverage(t) {
   let m = 0;
   if (themeState.st && typeof STILLS !== 'undefined' && typeof stillImgs !== 'undefined') {
     const k = DUR / STILLS_REF;
-    for (const S of STILLS) {
-      if (!stillImgs[S.f]) continue;
-      const s = S.s * k, e = S.e * k; if (t < s || t > e) continue;
-      m = Math.max(m, ease(clamp((t - s) / STILL_FADE)) * ease(clamp((e - t) / STILL_FADE)));
-    }
+    for (const S of STILLS) if (stillImgs[S.f]) m = Math.max(m, clipAlphaAt(S.s * k, S.e * k, t, STILL_FADE, true));
   }
-  for (const u of UCLIPS) {
-    if (!u.img || !u.img.complete || !u.img.naturalWidth || t < u.s || t > u.e) continue;
-    m = Math.max(m, clamp((t - u.s) / 0.6) * clamp((u.e - t) / 0.6));
-  }
+  for (const u of UCLIPS) if (u.img && u.img.complete && u.img.naturalWidth) m = Math.max(m, clipAlphaAt(u.s, u.e, t, 0.6, false));
   return m;
 }
+function inShortGap(t) {
+  if (SPANS.length < 2) return false;
+  const sp = SPANS.slice().sort((a, b) => a.s - b.s), blocks = [];
+  for (const x of sp) { const L = blocks[blocks.length - 1]; if (L && x.s <= L.e + 0.05) L.e = Math.max(L.e, x.e); else blocks.push({ s: x.s, e: x.e }); }
+  for (let i = 0; i < blocks.length - 1; i++) {
+    const a = blocks[i].e, b = blocks[i + 1].s;
+    if (b - a < GAP_DARK_MAX && t >= a - 1.7 && t <= b + 1.7) return true;
+  }
+  return false;
+}
 function drawGapFill(c, t) {
-  if (!BANNER.media || !BANNER.fillGaps) return;
-  const a = 1 - clipCoverage(t);
-  if (a > 0.01) drawBannerMedia(c, t, a, true);
+  const a = 1 - clipCoverage(t); if (a <= 0.01) return;
+  if (inShortGap(t)) {   // a transition between nearby images: fade through dark, never flash the banner image
+    c.save(); c.globalAlpha = a; c.fillStyle = grad(c, 0, 0, 0, TH, [[0, '#04050a'], [0.6, '#0a0c18'], [1, '#12142a']]); c.fillRect(0, 0, TW, TH); c.restore();
+    return;
+  }
+  if (BANNER.media && BANNER.fillGaps) drawBannerMedia(c, t, a, true);
 }
 function bannerText(c, o) {
   const lines = [];
@@ -813,8 +840,7 @@ function drawUserClips(c, t) {
   const list = UCLIPS.slice().sort((a, b) => a.s - b.s);
   for (const u of list) {
     if (!u.img || !u.img.complete || !u.img.naturalWidth) continue;
-    if (t < u.s - 0.01 || t > u.e + 0.01) continue;
-    const a = clamp((t - u.s) / FADE, 0, 1) * clamp((u.e - t) / FADE, 0, 1);
+    const a = clipAlphaAt(u.s, u.e, t, FADE, false);
     if (a <= 0) continue;
     const p = clamp((t - u.s) / Math.max(0.01, u.e - u.s), 0, 1);
     const zoom = 1.02 + 0.06 * ease(p);
@@ -831,7 +857,7 @@ function drawUserClips(c, t) {
 function draw(t) {
   const c = ctx; c.setTransform(cv.width / 1920, 0, 0, cv.height / 1080, 0, 0);
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.textAlign = 'left';
-  MEDIA_USED = false;
+  MEDIA_USED = false; SPANS = trackSpans();
   drawTop(c, t, DUR); drawUserClips(c, t); drawOverlay(c, t, DUR); drawBottom(c, t, DUR);
   if (BANNER.media && BANNER.mkind === 'video' && !MEDIA_USED && !BANNER.media.paused) BANNER.media.pause();
 }

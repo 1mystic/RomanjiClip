@@ -77,8 +77,8 @@ function drawStills(c, t, D) {
   for (let si = 0; si < STILLS.length; si++) {
     const S = STILLS[si], o = stillImgs[S.f]; if (!o) continue;
     const s = S.s * k, e = S.e * k;
-    if (t < s - 0.01 || t > e + 0.01) continue;
-    const a = ease(clamp((t - s) / STILL_FADE)) * ease(clamp((e - t) / STILL_FADE));
+    const a = (typeof clipAlphaAt === 'function') ? clipAlphaAt(s, e, t, STILL_FADE, true)
+      : ((t < s || t > e) ? 0 : ease(clamp((t - s) / STILL_FADE)) * ease(clamp((e - t) / STILL_FADE)));
     if (a <= 0) continue;
     const p = clamp((t - s) / (e - s)), q = S.zin ? p : 1 - p;
     const zoom = 1 + 0.085 * ease(q) + 0.012;

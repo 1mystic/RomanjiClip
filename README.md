@@ -9,6 +9,7 @@ Shipped:
 - Audio loading from the top bar, a **Load audio** button inside the empty audio track, clicking the empty track, or dragging a file onto it; waveform spike timeline, click/drag seek, transport bar (play/seek/fullscreen)
 - Image/slide track synced to the timeline (built-in stills + uploads, drag blocks to move, start/end editor, stills.js exporter)
 - Auto-fit: one click gives every image on the track an equal, back-to-back slot covering the whole audio length (with Undo)
+- Seamless transitions: touching images crossfade with no dip; short gaps (under 3 s) fade through a dark gradient; banner media only fills long gaps
 - Tap-to-sync lyrics (Space = tap, Backspace = undo) + per-line timings table (edit start AND end times, click a row to pause + seek for fine-tuning, ▶ per-row preview, Apply to preview, download lyrics.js)
 - Studio layout: stage + transport, multi-track timeline (ruler, audio waveform, image track, lyric lane), tabbed inspector (Lyrics / Banner / Theme / Export)
 - Editable title banner: text, 4 styles (card, ribbon, minimal, glow), 4 animations, custom image or video banner media (also fills empty gaps in the image track, toggleable), editable closing card, render-link export via URL params

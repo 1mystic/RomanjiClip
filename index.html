@@ -382,6 +382,8 @@ code{background:#1b1530;border-radius:5px;padding:1px 5px;font-size:11px}
 <section id="timeline">
   <div id="tlhead"><span class="ttl">Timeline</span><span class="sp"></span><span id="wtime">0:00 / 0:00</span>
     <label class="btn">+ Add images<input id="imgadd" type="file" accept="image/*" multiple hidden></label>
+    <button class="alt" id="imgfitundo" hidden title="Restore the previous image timings">↶ Undo fit</button>
+    <button id="imgfit" class="primary" title="Give every image an equal slot covering the whole audio track" disabled>⇔ Auto-fit to audio</button>
     <button class="alt" id="imgdl">⬇ stills.js</button></div>
   <div class="trk"><div class="th"></div><canvas id="ruler"></canvas></div>
   <div class="trk"><div class="th"><b>♪ Audio</b><small id="fname">no audio loaded</small></div><canvas id="wave" height="96"></canvas></div>
@@ -1155,6 +1157,7 @@ if (!RENDER) {
     }
     const n = clips.length;
     $('imgcount').textContent = n ? n + ' clip' + (n > 1 ? 's' : '') : 'empty — add images';
+    $('imgfit').disabled = n === 0;
   }
   function refreshLane() { renderLane(); syncEditor(); }
   function markSelection() {
@@ -1238,13 +1241,34 @@ if (!RENDER) {
     const c = currentSel(); if (!c) return;
     if (c.kind === 'still') STILLS.splice(c.idx, 1);
     else { const i = UCLIPS.findIndex(u => u.id === c.id); if (i >= 0) UCLIPS.splice(i, 1); }
-    selClip = null; renderLane(); syncEditor();
+    selClip = null; fitSnap = null; $('imgfitundo').hidden = true; renderLane(); syncEditor();
   };
   lane.addEventListener('pointerdown', e => {
     if (e.target !== lane) return;
     const r = lane.getBoundingClientRect();
     AUD.currentTime = Math.min(Math.max(0, (e.clientX - r.left) / r.width), 1) * (DUR || 0);
   });
+  /* ----- auto-fit: equal, back-to-back slots across the whole audio length ----- */
+  let fitSnap = null;
+  function autoFitClips() {
+    if (!isFinite(AUD.duration) || !(AUD.duration > 0)) { alert('Load an audio file first so the images can cover its full length.'); return; }
+    const clips = allClips(), n = clips.length; if (!n) return;
+    const D = AUD.duration, len = D / n;
+    if (len < 0.5) { alert('Too many images for this track: each would be shorter than 0.5 s.'); return; }
+    fitSnap = clips.map(c => ({ kind: c.kind, idx: c.idx, id: c.id, s: c.s, e: c.e }));
+    clips.forEach((c, i) => writeClipTime(c, i * len, i === n - 1 ? D : (i + 1) * len));
+    $('imgfitundo').hidden = false; renderLane(); syncEditor();
+  }
+  $('imgfit').onclick = autoFitClips;
+  $('imgfitundo').onclick = () => {
+    if (!fitSnap) return;
+    const k = kScale();   // restore exact previous values (no clamping: they may predate the current audio length)
+    fitSnap.forEach(s => {
+      if (s.kind === 'still') { const st = STILLS[s.idx]; if (st) { st.s = s.s / k; st.e = s.e / k; } }
+      else { const u = UCLIPS.find(x => x.id === s.id); if (u) { u.s = s.s; u.e = s.e; } }
+    });
+    fitSnap = null; $('imgfitundo').hidden = true; renderLane(); syncEditor();
+  };
   $('imgadd').onchange = async e => {
     const files = [...e.target.files]; if (!files.length) return;
     let t0 = AUD.currentTime || 0;
@@ -1260,7 +1284,7 @@ if (!RENDER) {
       selectClip({ kind: 'user', id: u.id }, false);
     }
     e.target.value = '';
-    renderLane(); syncEditor();
+    fitSnap = null; $('imgfitundo').hidden = true; renderLane(); syncEditor();
   };
   $('imgdl').onclick = async () => {
     try {

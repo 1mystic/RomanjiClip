@@ -8,6 +8,7 @@ Shipped:
 - Stage canvas preview (animated scenes + film stills, karaoke sweep on romaji + English lines)
 - Audio file loading with waveform spike timeline, click/drag seek, transport bar (play/seek/fullscreen)
 - Image/slide track synced to the timeline (built-in stills + uploads, drag blocks to move, start/end editor, stills.js exporter)
+- Auto-fit: one click gives every image on the track an equal, back-to-back slot covering the whole audio length (with Undo)
 - Tap-to-sync lyrics (Space = tap, Backspace = undo) + per-line timings table (edit start AND end times, click a row to pause + seek for fine-tuning, ▶ per-row preview, Apply to preview, download lyrics.js)
 - Studio layout: stage + transport, multi-track timeline (ruler, audio waveform, image track, lyric lane), tabbed inspector (Lyrics / Banner / Theme / Export)
 - Editable title banner: text, 4 styles (card, ribbon, minimal, glow), 4 animations, custom image or video banner media (also fills empty gaps in the image track, toggleable), editable closing card, render-link export via URL params
@@ -28,7 +29,7 @@ Coming:
 4. Click **Start tapping**, then press **Space** (or TAP) as each line begins; **Backspace** undoes.
 5. Fine-tune start/end times in the timings table (click a row to pause + jump there, ▶ previews the line), press **Apply** to refresh the preview.
 6. Set the title banner (✎ Title banner at the top of the panel): title, artist, start/duration.
-6. Add images with **+ Add images** on the image track; drag blocks to move, edit start/end in the clip editor.
+6. Add images with **+ Add images** on the image track; drag blocks to move, edit start/end in the clip editor, or click **Auto-fit to audio** to spread them evenly across the song.
 7. Save your setup as a template file (Theme tab) to reuse it on the next song.
 8. Preview on the stage canvas; click **Download lyrics.js** and **stills.js** to save your work.
 9. Export: **⬇ Export → ● Record webm** captures the stage in realtime (1080p + song audio) as a downloadable `.webm` — keep the tab visible while it records.

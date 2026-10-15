@@ -1,21 +1,34 @@
-# One More Time, One More Chance — kawaii lyric video
+# RomanjiClip — romaji + English lyric video studio
 
-Layout: top 70% = animated scenes + your film stills, bottom 30% = romaji + English lyrics with a karaoke highlight sweep.
+Make kawaii Japanese lyric videos in the browser: animated stage canvas, transport bar, audio waveform track, image/slide track, tap-to-sync lyrics, and a headless MP4 render pipeline.
 
-## 1. Put your files here
-- `song.mp3`  (your audio, same folder as index.html)
-- `lyrics.js` (see step 2). Until you replace it, placeholder lines are shown.
-- `stills/01.jpg … 15.jpg` are already in place. Their timings are in `stills.js` (edit `s`/`e` seconds).
+## Features
 
-## 2. Add + time the lyrics (about 5 minutes)
+Shipped:
+- Stage canvas preview (animated scenes + film stills, karaoke sweep on romaji + English lines)
+- Audio file loading with waveform spike timeline, click/drag seek, transport bar (play/seek/fullscreen)
+- Image/slide track synced to the timeline (built-in stills + uploads, drag blocks to move, start/end editor, stills.js exporter)
+- Tap-to-sync lyrics (Space = tap, Backspace = undo) + per-line timings table (edit start AND end times, click a row to pause + seek for fine-tuning, ▶ per-row preview, Apply to preview, download lyrics.js)
+- Editable title banner (title lines, artist, start/duration, show/hide) with render-link export via URL params
+- Load lyrics from .js/.json/.txt; `romaji | English` paste format with section-tag/junk stripping
+
+Coming:
+- Theme / font / palette options
+- One-click MP4 export from the UI (headless pipeline already exists via `node render.mjs`)
+
+## Quick-start workflow
+
 1. Open `index.html` in Chrome (double-click works).
-2. Click **Sync lyrics**. Paste your romaji into the first box and the English into the second
-   (or paste `romaji | English` lines into the first box only). Section tags like [Chorus] and link junk are stripped.
-3. Click **Start tapping** and press **Space** at the moment each line starts. Backspace = undo.
-4. Fix any pairing or timing in the table, press **Apply** to preview, then **Download lyrics.js**
-   and replace the `lyrics.js` in this folder.
+2. Click **Load mp3** and pick your song (waveform appears; click/drag to seek).
+3. Click **Sync lyrics**, paste lines as `romaji | English` (or romaji in box 1, English in box 2).
+4. Click **Start tapping**, then press **Space** (or TAP) as each line begins; **Backspace** undoes.
+5. Fine-tune start/end times in the timings table (click a row to pause + jump there, ▶ previews the line), press **Apply** to refresh the preview.
+6. Set the title banner (✎ Title banner at the top of the panel): title, artist, start/duration.
+6. Add images with **+ Add images** on the image track; drag blocks to move, edit start/end in the clip editor.
+7. Preview on the stage canvas; click **Download lyrics.js** and **stills.js** to save your work.
 
-## 3. Render the MP4
+## MP4 render
+
 ```
 npm install
 npx playwright install chromium
@@ -23,4 +36,21 @@ node render.mjs --out lyric-video.mp4              # 1920x1080, 30 fps (ffmpeg r
 node render.mjs --w 1280 --h 720 --fps 24 --out draft.mp4   # quick draft
 node render.mjs --ranges 0-20,120-140 --out test.mp4        # render only parts
 ```
+
 Full length at 1080p/30fps takes roughly 25–40 minutes on a laptop.
+
+## Project structure
+
+- `index.html` — studio UI: stage canvas, transport bar, waveform track, image track, tap-to-sync panel
+- `scenes.js` — animated background scenes
+- `stills.js` — built-in stills list with timings (`s`/`e` seconds)
+- `lyrics.js` — timed lyrics (`window.LYRICS`)
+- `render.mjs` — headless Playwright + ffmpeg MP4 pipeline
+- `stills/` — built-in still images
+- `fonts/` — bundled display fonts
+- `package.json` — `playwright` dependency for rendering
+
+## Notes
+
+- Works offline / file-friendly: open `index.html` directly, no server or build step.
+- Uploads are session previews until export: downloaded `lyrics.js` replaces the repo file; downloaded `stills.js` needs the matching image files copied into `stills/` before `node render.mjs` picks them up.

@@ -10,10 +10,10 @@ Shipped:
 - Image/slide track synced to the timeline (built-in stills + uploads, drag blocks to move, start/end editor, stills.js exporter)
 - Tap-to-sync lyrics (Space = tap, Backspace = undo) + per-line timings table (edit start AND end times, click a row to pause + seek for fine-tuning, ▶ per-row preview, Apply to preview, download lyrics.js)
 - Editable title banner (title lines, artist, start/duration, show/hide) with render-link export via URL params
+- Theme studio (🎨 Theme): 4 lyric-panel templates (scallop, minimal, neon, paper), 8 color palettes, 4 font sets — permute freely; Sakura · Marshmallow · scallop defaults always kept; render-link export via URL params
 - Load lyrics from .js/.json/.txt; `romaji | English` paste format with section-tag/junk stripping
 
 Coming:
-- Theme / font / palette options
 - One-click MP4 export from the UI (headless pipeline already exists via `node render.mjs`)
 
 ## Quick-start workflow

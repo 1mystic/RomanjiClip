@@ -19,7 +19,7 @@ body.render{background:#000;overflow:hidden}
 #stage{display:flex;justify-content:center;padding:0}
 canvas{display:block;width:min(100%,calc((100vh - 150px)*16/9));aspect-ratio:16/9;border-radius:14px;box-shadow:0 10px 40px #0008;background:#000}
 body.render #stage{padding:0}body.render canvas{width:100vw;height:100vh;border-radius:0;box-shadow:none}
-body.render #app{display:block;padding:0}body.render #bar,body.render #sync,body.render #tlwrap,body.render #imgwrap{display:none!important}
+body.render #app{display:block;padding:0}body.render #bar,body.render #sync,body.render #theme,body.render #tlwrap,body.render #imgwrap{display:none!important}
 #bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0 0}
 button,label.btn{font:inherit;border:0;border-radius:999px;padding:9px 16px;background:#ff9cc2;color:#4a2a52;cursor:pointer}
 button:hover,label.btn:hover{background:#ffb3d1}button.alt,label.btn{background:#cdbbff}
@@ -94,7 +94,16 @@ html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
 #bannerBox .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 2px;font-size:12px}
 #bannerBox .row button{padding:6px 12px;font-size:12px}
 #bannerBox label.chk{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;text-transform:none;letter-spacing:0}
-@media(max-width:900px){#app{display:block;padding:10px}#preview{position:static}#sync{max-height:none;margin-top:14px}}
+#theme{min-width:0;max-height:calc(100vh - 32px);overflow:auto;padding:18px;background:#3a2d58;border:1px solid #ffffff18;border-radius:18px;box-shadow:0 12px 30px #17102666;scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
+#theme h3{margin:.2em 0 .4em}
+#theme small{opacity:.8;font-weight:600;font-size:12px;line-height:1.5}
+#theme .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#theme .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;width:100%}
+#theme .swatch{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:6px 12px;font-size:12px}
+#theme .swatch.sel{outline:3px solid #ff4f93;outline-offset:1px;box-shadow:0 0 0 5px #ff4f9366}
+#theme .swatch .dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #ffffff88}
+#theme{grid-column:2}
+@media(max-width:900px){#app{display:block;padding:10px}#preview{position:static}#sync{max-height:none;margin-top:14px}#theme{grid-column:auto;max-height:none;margin-top:14px}}
 </style>
 </head>
 <body>
@@ -108,6 +117,7 @@ html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
   <label class="btn">Load mp3<input id="mp3" type="file" accept="audio/*" hidden></label>
   <label class="btn">Load lyrics<input id="lyf" type="file" accept=".js,.json,.txt" hidden></label>
   <button class="alt" id="syncbtn">⏱ Sync lyrics</button>
+  <button class="alt" id="themebtn">🎨 Theme</button>
   <button class="alt" id="fs">⛶ Fullscreen</button>
 </div>
 <div id="tlwrap">
@@ -165,6 +175,14 @@ html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
     <button id="apply">Apply</button><button id="dl">⬇ Download lyrics.js</button></div>
   <div id="tablewrap"><table id="tbl"></table></div>
 </div>
+<div id="theme" hidden>
+  <h3>🎨 Theme studio</h3>
+  <small>Defaults (Sakura · Marshmallow · scallop) are always kept</small>
+  <div class="row"><span class="lbl">Template</span><div id="tplRow"></div></div>
+  <div class="row"><span class="lbl">Palette</span><div id="palRow"></div></div>
+  <div class="row"><span class="lbl">Font</span><div id="fontRow"></div></div>
+  <div class="row"><button id="tcopy">Copy render link</button><small>uploads stay session-only</small></div>
+</div>
 </div>
 <audio id="a" src="song.mp3" preload="auto"></audio>
 
@@ -192,12 +210,54 @@ function setLyrics(arr) {
 }
 setLyrics(window.LYRICS);
 
+/* ---------------- themes (palette / font / template) ---------------- */
+const PALETTES = [
+  { name:'Sakura', rBase:'#a37bc4', rFill:'#ff4f93', eBase:'#7d6a98', eFill:'#18a999', edge:'#ffffff', star:'#ffd24d',
+    panel:['#fff3f8','#ffdfeb'], dots:'rgba(255,160,195,0.22)', border:'#ffb0cd', card:'rgba(255,255,255,0.84)',
+    dash:'#ff9cc2', cardEdge:'#ffd6e6', prog:['#ff8fb8','#b79bff'], progBg:'#ffd0e2', time:'#b087b7', charm:'#ff7fae', ink:'#4a2a52' },
+  { name:'Matcha', rBase:'#6f9a5e', rFill:'#ef5d8f', eBase:'#7c8a6f', eFill:'#1e9e6b', edge:'#ffffff', star:'#ffd24d',
+    panel:['#f4f9ec','#dcefc8'], dots:'rgba(140,190,120,0.25)', border:'#a9cf8f', card:'rgba(255,255,255,0.85)',
+    dash:'#8fc36f', cardEdge:'#cfe6b8', prog:['#8fce7a','#3fa37c'], progBg:'#d5eac2', time:'#7d9b6a', charm:'#ef7fa0', ink:'#33482a' },
+  { name:'Soda', rBase:'#6aa5d8', rFill:'#ff6f91', eBase:'#5f8fa8', eFill:'#0aa6c2', edge:'#ffffff', star:'#ffe14d',
+    panel:['#eef8ff','#cdeafb'], dots:'rgba(120,190,240,0.22)', border:'#8fc8ef', card:'rgba(255,255,255,0.84)',
+    dash:'#6fbde8', cardEdge:'#bfe3f8', prog:['#5cc0ee','#7f9bff'], progBg:'#c4e6fa', time:'#6a93b8', charm:'#ff8fab', ink:'#274b63' },
+  { name:'Sunset', rBase:'#a86a9e', rFill:'#ff5a5f', eBase:'#7d6a98', eFill:'#1793a8', edge:'#ffffff', star:'#ffcf3f',
+    panel:['#fff3e8','#ffdfc9'], dots:'rgba(255,170,120,0.25)', border:'#ffab8a', card:'rgba(255,255,255,0.86)',
+    dash:'#ff9c6f', cardEdge:'#ffd9c2', prog:['#ff8a5c','#ff5d8f'], progBg:'#ffd4bd', time:'#b07a6a', charm:'#ff6f61', ink:'#5a2e3f' },
+  { name:'Midnight', rBase:'#8f7fd8', rFill:'#ff4fd8', eBase:'#6f7fa8', eFill:'#00e5c2', edge:'#ffffff', star:'#ffe14d',
+    panel:['#f2f0fa','#d9d4ec'], dots:'rgba(150,140,220,0.25)', border:'#a89ede', card:'rgba(255,255,255,0.88)',
+    dash:'#9a8fe0', cardEdge:'#cfc8ee', prog:['#ff4fd8','#00c2ff'], progBg:'#d5cdf0', time:'#7a6fa8', charm:'#ff4fd8', ink:'#232038' },
+  { name:'Cocoa', rBase:'#a07a5f', rFill:'#e2543e', eBase:'#7a6a5f', eFill:'#2e8b57', edge:'#ffffff', star:'#ffcf4d',
+    panel:['#faf3ea','#f0ddc8'], dots:'rgba(200,160,120,0.25)', border:'#d9b48f', card:'rgba(255,255,255,0.86)',
+    dash:'#c99a6b', cardEdge:'#ead3b8', prog:['#d98a4b','#a85f3f'], progBg:'#eed5bd', time:'#9a7a5f', charm:'#e26d5a', ink:'#4a2e22' },
+  { name:'Peach', rBase:'#c49a8a', rFill:'#ff7f6e', eBase:'#a08a7a', eFill:'#3fa37c', edge:'#ffffff', star:'#ffd24d',
+    panel:['#fff6f0','#ffe3d3'], dots:'rgba(255,180,150,0.25)', border:'#ffb89e', card:'rgba(255,255,255,0.86)',
+    dash:'#ff9e7f', cardEdge:'#ffd9c6', prog:['#ff9c7f','#ffb84d'], progBg:'#ffd9c6', time:'#bd8a72', charm:'#ff8f7f', ink:'#5a3a32' },
+  { name:'Aqua', rBase:'#5fa8b8', rFill:'#ff5f8f', eBase:'#5f8a98', eFill:'#009e9e', edge:'#ffffff', star:'#ffe14d',
+    panel:['#eefaf9','#cdeef0'], dots:'rgba(110,200,205,0.25)', border:'#8fd0d4', card:'rgba(255,255,255,0.86)',
+    dash:'#5fc2c6', cardEdge:'#bde6e8', prog:['#3fc2c6','#5f8fff'], progBg:'#c2e8ea', time:'#5f93a0', charm:'#ff7fae', ink:'#23444c' },
+];
+const FONTSETS = [
+  { name:'Marshmallow', fr:'Fredoka, "Nunito", sans-serif', nu:'Nunito, sans-serif', wr:600, we:700 },
+  { name:'Gothic Pop', fr:'"Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif', nu:'"Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif', wr:800, we:700 },
+  { name:'Serif Dream', fr:'Georgia, "Times New Roman", serif', nu:'Georgia, "Times New Roman", serif', wr:700, we:700 },
+  { name:'Mono Retro', fr:'ui-monospace, "Courier New", monospace', nu:'ui-monospace, "Courier New", monospace', wr:700, we:700 },
+];
+const TPLNAMES = ['scallop', 'minimal', 'neon', 'paper'];
+let themeState = { pal:'Sakura', font:'Marshmallow', tpl:'scallop' };
+let TH = PALETTES[0];
+function setPalette(name) { TH = PALETTES.find(p => p.name === name) || PALETTES[0]; themeState.pal = TH.name; }
+function setFont(name) { const f = FONTSETS.find(f => f.name === name) || FONTSETS[0]; themeState.font = f.name; FR = f.fr; NU = f.nu; WR = f.wr; WE = f.we; LY.forEach(l => { l._lay = 0; }); }
+function setTemplate(name) { themeState.tpl = TPLNAMES.includes(name) ? name : TPLNAMES[0]; }
+function getTheme() { return { ...themeState }; }
+function themeToParams() { return { pal:themeState.pal, font:themeState.font, tpl:themeState.tpl }; }
+
 /* ---------------- text helpers ---------------- */
-const FR = 'Fredoka, "Nunito", sans-serif', NU = 'Nunito, sans-serif';
-function layoutText(c, text, fam, maxS, minS, maxW, maxLines) {
+let FR, NU, WR = 600, WE = 700;
+function layoutText(c, text, fam, maxS, minS, maxW, maxLines, wt = 600) {
   const words = text.split(/\s+/).filter(Boolean);
   for (let s = maxS; s >= minS; s -= 2) {
-    c.font = `600 ${s}px ${fam}`;
+    c.font = `${wt} ${s}px ${fam}`;
     const lines = []; let cur = '';
     for (const w of words) {
       const tr = cur ? cur + ' ' + w : w;
@@ -226,8 +286,8 @@ function drawSweep(c, lay, cx, topY, p, fam, base, fill, outline, wt) {
 }
 function lineLayout(c, l) {
   if (!l._lay) {
-    l._r = layoutText(c, l.romaji || ' ', FR, 62, 34, 1640, 2);
-    l._e = layoutText(c, l.en || ' ', NU, 38, 24, 1640, 2);
+    l._r = layoutText(c, l.romaji || ' ', FR, 62, 34, 1640, 2, WR);
+    l._e = layoutText(c, l.en || ' ', NU, 38, 24, 1640, 2, WE);
   }
   return l;
 }
@@ -242,52 +302,79 @@ function drawLine(c, l, t, alpha, dy, pop) {
   const cx = 960, topY = 44 + (224 - tot) / 2 + 2;
   const p = clamp((t - l.t) / (l.end - l.t - 0.05)), fit = Math.min(1, 188 / tot);
   c.save(); c.globalAlpha = alpha; c.translate(cx, 156 + dy); c.scale(pop * fit, pop * fit); c.translate(-cx, -156);
-  const edge = drawSweep(c, R, cx, topY, p, FR, '#a37bc4', '#ff4f93', '#ffffff', 600);
-  const e2 = drawSweep(c, E, cx, topY + hR + gap, p, NU, '#7d6a98', '#18a999', '#ffffff', 700);
+  const edge = drawSweep(c, R, cx, topY, p, FR, TH.rBase, TH.rFill, TH.edge, WR);
+  const e2 = drawSweep(c, E, cx, topY + hR + gap, p, NU, TH.eBase, TH.eFill, TH.edge, WE);
   c.restore();
-  if (edge && alpha > 0.5) { c.save(); c.globalAlpha = alpha; c.fillStyle = '#ffd24d'; star4(c, edge.x, edge.y + dy, 14 + 4 * Math.sin(t * 14), t * 3); c.fill(); c.restore(); }
+  if (edge && alpha > 0.5) { c.save(); c.globalAlpha = alpha; c.fillStyle = TH.star; star4(c, edge.x, edge.y + dy, 14 + 4 * Math.sin(t * 14), t * 3); c.fill(); c.restore(); }
 }
 function scallopRow(c, y, r, step, col, off = 0) { c.fillStyle = col; c.beginPath(); for (let x = -r + off; x < TW + r; x += step) circ(c, x, y, r); c.fill(); }
-function drawBottom(c, t, D) {
-  c.save(); c.translate(0, PY);
-  c.fillStyle = grad(c, 0, 0, 0, PH, [[0, '#fff3f8'], [1, '#ffdfeb']]); c.fillRect(0, 0, TW, PH);
-  // drifting polka dots
-  c.fillStyle = 'rgba(255,160,195,0.22)'; c.beginPath();
-  const drift = (t * 14) % 120;
-  for (let r = 0; r < 4; r++) for (let x = -120; x < TW + 120; x += 120) circ(c, x + drift + (r % 2) * 60, 20 + r * 90, 9);
-  c.fill();
-  // scalloped top border
-  c.fillStyle = '#ffb0cd'; c.fillRect(0, 0, TW, 12);
-  scallopRow(c, 12, 23, 46, '#ffb0cd'); scallopRow(c, 8, 19, 46, '#fff7fb');
-  // card
-  c.save(); c.shadowColor = 'rgba(255,127,174,0.35)'; c.shadowBlur = 26; c.shadowOffsetY = 6;
-  c.fillStyle = 'rgba(255,255,255,0.84)'; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.fill(); c.restore();
-  c.strokeStyle = '#ff9cc2'; c.lineWidth = 4; c.setLineDash([14, 11]); c.beginPath(); c.roundRect(82, 56, 1756, 200, 30); c.stroke(); c.setLineDash([]);
-  c.strokeStyle = '#ffd6e6'; c.lineWidth = 3; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.stroke();
-  // corner charms
-  c.fillStyle = '#ff7fae'; for (const [x, y, s] of [[70, 44, 16], [1850, 44, 13], [70, 268, 13], [1850, 268, 16]]) { heartPath(c, x, y + 2, s + Math.sin(t * 3 + x) * 1.5); c.fill(); }
-  c.fillStyle = '#ffd24d'; star4(c, 120, 36, 11 + Math.sin(t * 4) * 2, t); c.fill(); star4(c, 1800, 276, 11 + Math.cos(t * 4) * 2, -t); c.fill();
-
-  // lyrics
+function lyricBlock(c, t) {
   let idx = -1; for (let i = 0; i < LY.length; i++) if (LY[i].t <= t) idx = i; else break;
-  const cur = idx >= 0 ? LY[idx] : null;
-  const visible = cur && t < cur.end + 1.1;
-  if (visible) {
+  const cur = idx >= 0 ? LY[idx] : null, vis = cur && t < cur.end + 1.1;
+  if (vis) {
     const since = t - cur.t, pop = 0.9 + 0.1 * easeOutBack(clamp(since / 0.45));
     const fadeOut = 1 - clamp((t - (cur.end + 0.7)) / 0.4);
     if (idx > 0 && since < 0.4) { const pl = LY[idx - 1]; drawLine(c, pl, pl.end, 1 - since / 0.4, -22 * (since / 0.4), 1); }
     drawLine(c, cur, t, clamp(since / 0.25) * fadeOut, (1 - ease(clamp(since / 0.45))) * 22, pop);
-  } else { // instrumental: bouncing dots
-    const cols = ['#ff8fb8', '#b79bff', '#7fd6c4'];
+  } else {
+    const cols = [TH.prog[0], TH.prog[1], '#7fd6c4'];
     cols.forEach((col, i) => { c.fillStyle = col; c.beginPath(); circ(c, 900 + i * 60, 160 - Math.abs(Math.sin(t * 4 + i * 0.7)) * 26, 13); c.fill(); });
     mochi(c, 1090, 190, 26, t);
   }
-  // progress bar with a walking mochi
+}
+function progCard(c, t, D) {
   const px0 = 90, px1 = 1830, pr = clamp(t / D), by = 306;
-  c.fillStyle = '#ffd0e2'; c.beginPath(); c.roundRect(px0, by - 6, px1 - px0, 12, 6); c.fill();
-  c.fillStyle = grad(c, px0, 0, px1, 0, [[0, '#ff8fb8'], [1, '#b79bff']]); c.beginPath(); c.roundRect(px0, by - 6, Math.max(12, (px1 - px0) * pr), 12, 6); c.fill();
+  c.fillStyle = TH.progBg; c.beginPath(); c.roundRect(px0, by - 6, px1 - px0, 12, 6); c.fill();
+  c.fillStyle = grad(c, px0, 0, px1, 0, [[0, TH.prog[0]], [1, TH.prog[1]]]); c.beginPath(); c.roundRect(px0, by - 6, Math.max(12, (px1 - px0) * pr), 12, 6); c.fill();
   mochi(c, px0 + (px1 - px0) * pr, by - 4, 15, t * 1.6);
-  c.font = `700 15px ${NU}`; c.fillStyle = '#b087b7'; c.textAlign = 'left'; c.fillText(fmt(t), px0, 322); c.textAlign = 'right'; c.fillText(fmt(D), px1, 322); c.textAlign = 'left';
+  c.font = `${WE} 15px ${NU}`; c.fillStyle = TH.time; c.textAlign = 'left'; c.fillText(fmt(t), px0, 322); c.textAlign = 'right'; c.fillText(fmt(D), px1, 322); c.textAlign = 'left';
+}
+function progLine(c, t, D, glowOn) {
+  const px0 = 90, px1 = 1830, pr = clamp(t / D), by = 298;
+  c.save(); if (glowOn) { c.shadowColor = TH.prog[1]; c.shadowBlur = 16; }
+  c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(px0, by, px1 - px0, 4);
+  c.fillStyle = grad(c, px0, 0, px1, 0, [[0, TH.prog[0]], [1, TH.prog[1]]]); c.fillRect(px0, by, (px1 - px0) * pr, 4); c.restore();
+  c.font = `${WE} 15px ${NU}`; c.fillStyle = TH.time; c.textAlign = 'left'; c.fillText(fmt(t), px0, 320); c.textAlign = 'right'; c.fillText(fmt(D), px1, 320); c.textAlign = 'left';
+}
+function tplScallop(c, t, D) {
+  c.fillStyle = grad(c, 0, 0, 0, PH, [[0, TH.panel[0]], [1, TH.panel[1]]]); c.fillRect(0, 0, TW, PH);
+  c.fillStyle = TH.dots; c.beginPath();
+  const drift = (t * 14) % 120;
+  for (let r = 0; r < 4; r++) for (let x = -120; x < TW + 120; x += 120) circ(c, x + drift + (r % 2) * 60, 20 + r * 90, 9);
+  c.fill();
+  c.fillStyle = TH.border; c.fillRect(0, 0, TW, 12);
+  scallopRow(c, 12, 23, 46, TH.border); scallopRow(c, 8, 19, 46, '#fff7fb');
+  c.save(); c.shadowColor = 'rgba(255,127,174,0.35)'; c.shadowBlur = 26; c.shadowOffsetY = 6;
+  c.fillStyle = TH.card; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.fill(); c.restore();
+  c.strokeStyle = TH.dash; c.lineWidth = 4; c.setLineDash([14, 11]); c.beginPath(); c.roundRect(82, 56, 1756, 200, 30); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = TH.cardEdge; c.lineWidth = 3; c.beginPath(); c.roundRect(70, 44, 1780, 224, 38); c.stroke();
+  c.fillStyle = TH.charm; for (const [x, y, s] of [[70, 44, 16], [1850, 44, 13], [70, 268, 13], [1850, 268, 16]]) { heartPath(c, x, y + 2, s + Math.sin(t * 3 + x) * 1.5); c.fill(); }
+  c.fillStyle = TH.star; star4(c, 120, 36, 11 + Math.sin(t * 4) * 2, t); c.fill(); star4(c, 1800, 276, 11 + Math.cos(t * 4) * 2, -t); c.fill();
+  lyricBlock(c, t); progCard(c, t, D);
+}
+function tplMinimal(c, t, D) {
+  c.fillStyle = 'rgba(18,10,28,0.78)'; c.fillRect(0, 0, TW, PH);
+  c.fillStyle = grad(c, 0, 0, TW, 0, [[0, TH.prog[0]], [1, TH.prog[1]]]); c.fillRect(0, 0, TW, 4);
+  lyricBlock(c, t); progLine(c, t, D, false);
+}
+function tplNeon(c, t, D) {
+  c.fillStyle = grad(c, 0, 0, 0, PH, [[0, '#0d0a1f'], [1, '#2a1b3d']]); c.fillRect(0, 0, TW, PH);
+  c.fillStyle = grad(c, 0, 0, TW, 0, [[0, TH.prog[0]], [1, TH.prog[1]]]); c.fillRect(0, 0, TW, 5);
+  c.save(); c.shadowColor = TH.rFill; c.shadowBlur = 26; lyricBlock(c, t); c.restore();
+  progLine(c, t, D, true);
+}
+function tplPaper(c, t, D) {
+  c.fillStyle = '#fffdf8'; c.fillRect(0, 0, TW, PH);
+  c.strokeStyle = 'rgba(120,150,190,0.35)'; c.lineWidth = 2; c.beginPath();
+  for (let y = 34; y < PH; y += 36) { c.moveTo(40, y); c.lineTo(TW - 40, y); } c.stroke();
+  c.fillStyle = TH.border; c.fillRect(0, 0, TW, 10);
+  lyricBlock(c, t); progCard(c, t, D);
+  c.save(); c.globalAlpha = 0.5; c.translate(150, 22); c.rotate(-0.6); c.fillStyle = TH.prog[0]; c.fillRect(-90, -15, 180, 30); c.restore();
+  c.save(); c.globalAlpha = 0.5; c.translate(TW - 150, 22); c.rotate(0.6); c.fillStyle = TH.prog[1]; c.fillRect(-90, -15, 180, 30); c.restore();
+}
+function drawBottom(c, t, D) {
+  c.save(); c.translate(0, PY);
+  ({ scallop: tplScallop, minimal: tplMinimal, neon: tplNeon, paper: tplPaper }[themeState.tpl] || tplScallop)(c, t, D);
   c.restore();
 }
 
@@ -307,35 +394,38 @@ function drawOverlay(c, t, D) {
   if (BANNER.show && a > 0.01 && (BANNER.l1 || BANNER.l2 || BANNER.artist)) {
     c.save(); c.globalAlpha = a; c.translate(0, (1 - a) * 16);
     c.fillStyle = 'rgba(255,255,255,0.80)'; c.beginPath(); c.roundRect(360, 190, 1200, 290, 60); c.fill();
-    c.strokeStyle = '#ff9cc2'; c.lineWidth = 5; c.setLineDash([16, 12]); c.beginPath(); c.roundRect(378, 208, 1164, 254, 46); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = TH.dash; c.lineWidth = 5; c.setLineDash([16, 12]); c.beginPath(); c.roundRect(378, 208, 1164, 254, 46); c.stroke(); c.setLineDash([]);
     c.textAlign = 'center'; c.lineJoin = 'round';
     const lines = [];
-    if (BANNER.l1) lines.push({ t: BANNER.l1, col: '#ff4f93' });
-    if (BANNER.l2) lines.push({ t: BANNER.l2, col: '#a37bc4' });
+    if (BANNER.l1) lines.push({ t: BANNER.l1, col: TH.rFill });
+    if (BANNER.l2) lines.push({ t: BANNER.l2, col: TH.rBase });
     const y0 = lines.length > 1 ? 306 : 350;
     lines.forEach((L, i) => {
       let fs = 86;
-      c.font = `600 ${fs}px ${FR}`;
-      while (fs > 40 && c.measureText(L.t).width > 1080) { fs -= 4; c.font = `600 ${fs}px ${FR}`; }
+      c.font = `${WR} ${fs}px ${FR}`;
+      while (fs > 40 && c.measureText(L.t).width > 1080) { fs -= 4; c.font = `${WR} ${fs}px ${FR}`; }
       c.strokeStyle = '#fff'; c.lineWidth = 16; c.strokeText(L.t, 960, y0 + i * 90);
       c.fillStyle = L.col; c.fillText(L.t, 960, y0 + i * 90);
     });
     if (BANNER.artist) {
-      c.font = `700 36px ${NU}`; c.fillStyle = '#7d6a98';
+      c.font = `${WE} 36px ${NU}`; c.fillStyle = TH.eBase;
       c.fillText(BANNER.artist, 960, y0 + lines.length * 90 - 42);
     }
-    c.fillStyle = '#ffd24d'; star4(c, 420, 250, 22, t); c.fill(); star4(c, 1500, 420, 18, -t); c.fill();
-    c.fillStyle = '#ff7fae'; heartPath(c, 1480, 250, 18); c.fill(); heartPath(c, 440, 430, 15); c.fill();
+    c.fillStyle = TH.star; star4(c, 420, 250, 22, t); c.fill(); star4(c, 1500, 420, 18, -t); c.fill();
+    c.fillStyle = TH.charm; heartPath(c, 1480, 250, 18); c.fill(); heartPath(c, 440, 430, 15); c.fill();
     c.restore(); c.textAlign = 'left';
   }
   const b = ease(clamp((t - (D - 9)) / 1.5)); // closing card
   if (b > 0.01) {
     c.save(); c.globalAlpha = b; c.textAlign = 'center'; c.lineJoin = 'round';
-    c.font = `600 70px ${FR}`; c.strokeStyle = '#fff'; c.lineWidth = 14; c.strokeText('thank you for listening', 960, 360); c.fillStyle = '#ff4f93'; c.fillText('thank you for listening', 960, 360);
-    c.fillStyle = '#ff7fae'; heartPath(c, 960, 420, 26 + Math.sin(t * 4) * 3); c.fill();
+    c.font = `${WR} 70px ${FR}`; c.strokeStyle = '#fff'; c.lineWidth = 14; c.strokeText('thank you for listening', 960, 360); c.fillStyle = TH.rFill; c.fillText('thank you for listening', 960, 360);
+    c.fillStyle = TH.charm; heartPath(c, 960, 420, 26 + Math.sin(t * 4) * 3); c.fill();
     c.restore(); c.textAlign = 'left';
   }
 }
+
+/* theme init from URL (?pal=&font=&tpl=; unknown names fall back to defaults) */
+setPalette(P.get('pal') || 'Sakura'); setFont(P.get('font') || 'Marshmallow'); setTemplate(P.get('tpl') || 'scallop');
 
 /* ---------------- frame ---------------- */
 let UCLIPS = []; // session image clips: {id,name,img,s,e} in absolute song seconds
@@ -405,6 +495,65 @@ if (!RENDER) {
     catch (err) { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
     const b = e.target; b.textContent = 'Copied!'; setTimeout(() => b.textContent = 'Copy render link', 1500);
   };
+  /* ----- theme studio panel ----- */
+  (function themeStudio() {
+    const panel = $('theme'), tbtn = $('themebtn');
+    if (tbtn) tbtn.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+    if (typeof PALETTES === 'undefined' || typeof FONTSETS === 'undefined' || typeof TPLNAMES === 'undefined' ||
+        typeof setPalette !== 'function' || typeof setFont !== 'function' || typeof setTemplate !== 'function' ||
+        typeof getTheme !== 'function' || typeof themeToParams !== 'function' || typeof BANNER === 'undefined') {
+      if (panel) panel.hidden = true;
+      return;
+    }
+    function refreshSel() {
+      let th = null;
+      try { th = getTheme(); } catch (err) { th = null; }
+      if (!th) return;
+      $('tplRow').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.v === th.tpl));
+      $('palRow').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.v === th.pal));
+      $('fontRow').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.v === th.font));
+    }
+    TPLNAMES.forEach(n => {
+      const b = document.createElement('button');
+      b.className = 'swatch'; b.dataset.v = n;
+      b.textContent = n.charAt(0).toUpperCase() + n.slice(1);
+      b.onclick = () => { setTemplate(n); refreshSel(); };
+      $('tplRow').appendChild(b);
+    });
+    PALETTES.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'swatch'; b.dataset.v = p.name;
+      const dots = [p.rFill, p.panel && p.panel[0], p.prog && p.prog[0]].filter(Boolean);
+      b.textContent = p.name + ' ';
+      dots.forEach(col => {
+        const d = document.createElement('span');
+        d.className = 'dot'; d.style.background = col;
+        b.appendChild(d);
+      });
+      b.onclick = () => { setPalette(p.name); refreshSel(); };
+      $('palRow').appendChild(b);
+    });
+    FONTSETS.forEach(f => {
+      const b = document.createElement('button');
+      b.className = 'swatch'; b.dataset.v = f.name;
+      b.textContent = f.name;
+      if (f.fr) b.style.fontFamily = f.fr;
+      b.onclick = () => { setFont(f.name); refreshSel(); };
+      $('fontRow').appendChild(b);
+    });
+    refreshSel();
+    $('tcopy').onclick = async e => {
+      const q = new URLSearchParams({ render: '1', b1: BANNER.l1, b2: BANNER.l2, ba: BANNER.artist, bs: String(BANNER.start), bd: String(BANNER.dur), bshow: BANNER.show ? '1' : '0' });
+      try {
+        const tp = themeToParams();
+        if (tp) for (const k of Object.keys(tp)) q.set(k, tp[k]);
+      } catch (err) { /* keep banner-only link */ }
+      const url = location.href.split('?')[0] + '?' + q.toString();
+      try { await navigator.clipboard.writeText(url); }
+      catch (err) { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      const b = e.target; b.textContent = 'Copied!'; setTimeout(() => b.textContent = 'Copy render link', 1500);
+    };
+  })();
   function loadLyricsText(s) { try { setLyrics(JSON.parse(s.slice(s.indexOf('['), s.lastIndexOf(']') + 1))); buildTable(); } catch (err) { alert('Could not read that lyrics file'); } }
 
   /* ----- audio waveform timeline (feature 1) ----- */

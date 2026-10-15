@@ -120,19 +120,21 @@ body{background:radial-gradient(1200px 600px at 15% -10%,#3a2d5e 0%,transparent 
 #topbar .acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #topbar .acts .btn,#topbar .acts button{padding:7px 14px;font-size:12px}
 #errbar{padding:8px 18px;color:#ffd7e0;background:#5a1f2e;border-bottom:1px solid #ff7fae55;font-size:13px}
-#app{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto 1fr;gap:14px;max-width:1700px;margin:0 auto;padding:14px 18px 24px;align-items:start}
-#preview{position:static;min-width:0;grid-column:1;grid-row:1}
-#stage{width:min(100%,calc((100vh - 500px)*16/9));min-width:min(100%,480px);margin:0 auto;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px #0009;border:1px solid #ffffff14}
-#bar{display:flex;gap:12px;align-items:center;flex-wrap:nowrap;margin-top:10px;padding:8px 12px;background:#1b1530;border:1px solid #ffffff12;border-radius:12px}
+:root{--rowh:clamp(440px,calc(100vh - 400px),800px);--gap:12px;--pad:14px;--line:#ffffff14}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto auto;gap:var(--gap);max-width:1760px;margin:0 auto;padding:var(--gap) 16px 20px;align-items:stretch}
+#preview{display:flex;flex-direction:column;gap:var(--gap);min-width:0;grid-column:1;grid-row:1;height:var(--rowh)}
+#monitor{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size;padding:var(--pad);background:radial-gradient(circle at 50% 40%,#1a1330,#0f0a1c);border:1px solid var(--line);border-radius:14px}
+#stage{width:min(100cqw,calc(100cqh*16/9));aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 10px 36px #000a}
+#bar{display:flex;gap:var(--gap);align-items:center;flex-wrap:nowrap;margin:0;padding:8px var(--pad);background:#1b1530;border:1px solid var(--line);border-radius:14px}
 #bar #time{min-width:92px;text-align:center;font-size:13px}
 button.primary{background:#ff7fae;color:#3a1b44}
 button.primary:hover{background:#ff93bb}
-#inspector{min-width:0;grid-column:2;grid-row:1/3;position:sticky;top:62px}
-#tabbar{display:flex;gap:4px;padding:4px;background:#1b1530;border:1px solid #ffffff12;border-radius:12px;margin-bottom:10px}
+#inspector{display:flex;flex-direction:column;min-width:0;grid-column:2;grid-row:1;height:var(--rowh)}
+#tabbar{display:flex;gap:4px;padding:4px;background:#1b1530;border:1px solid var(--line);border-radius:14px;margin-bottom:var(--gap);flex:none}
 button.tab{flex:1;background:transparent;color:#cfc2e8;border-radius:9px;padding:8px 0;font-size:13px}
 button.tab:hover{background:#2c2547}
 button.tab.sel{background:#ff9cc2;color:#4a2a52}
-#inspector .pane{min-width:0;max-height:calc(100vh - 150px);min-height:380px;overflow:auto;padding:16px;margin:0;background:#2c2347;border:1px solid #ffffff14;border-radius:14px;box-shadow:0 12px 30px #17102655;grid-column:auto}
+#inspector .pane{min-width:0;flex:1;min-height:0;overflow:auto;padding:var(--pad);margin:0;background:#2c2347;border:1px solid #ffffff14;border-radius:14px;box-shadow:0 12px 30px #17102655;grid-column:auto}
 #inspector .pane h3{margin:0 0 4px;font-size:16px}
 .pane small,.muted{opacity:.75;font-weight:600;font-size:12px;line-height:1.5}
 .grp{margin:12px 0;padding:12px;background:#241b39;border:1px solid #ffffff12;border-radius:12px}
@@ -156,22 +158,23 @@ select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px 
 #tbl td input.t{width:64px}
 #tbl td input:not(.t){min-width:90px}
 #tbl button.pv{margin-left:4px}
-#timeline{grid-column:1;grid-row:2;min-width:0;background:#1b1530;border:1px solid #ffffff12;border-radius:14px;padding:10px 12px 8px}
-#timeline #tlhead{display:flex;align-items:center;gap:10px;margin:0 0 8px;opacity:1}
+#timeline{grid-column:1/-1;grid-row:2;min-width:0;background:#1b1530;border:1px solid var(--line);border-radius:14px;padding:var(--pad)}
+#timeline #tlhead{display:flex;align-items:center;gap:8px;margin:0 0 10px;opacity:1}
 #timeline #tlhead .sp{flex:1}
 #timeline #tlhead .ttl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
 #timeline #tlhead button,#timeline #tlhead label.btn{padding:5px 12px;font-size:12px}
-.trk{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;align-items:stretch;margin-bottom:5px}
+.trk{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--gap);align-items:stretch;margin-bottom:6px}
 .trk .th{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 8px;background:#241b39;border-radius:8px;font-size:12px;min-width:0}
 .trk .th small{opacity:.6;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ruler{display:block;width:100%;height:22px;background:#171026;border-radius:6px;cursor:pointer}
-#wave{display:block;width:100%;height:96px;border-radius:8px;background:#171026;cursor:pointer;touch-action:none}
+#wave{display:block;width:100%;height:80px;border-radius:8px;background:#171026;cursor:pointer;touch-action:none}
 #lylane{display:block;width:100%;height:34px;border-radius:8px;background:#171026;cursor:pointer}
-#imglane{height:72px}
-#imglane .clip{top:7px;bottom:7px}
-#imgedit{margin:8px 0 4px 128px}
-#timeline .tlhint{margin:6px 0 0 128px;font-size:11px;opacity:.55;font-weight:600}
-@media(max-width:1000px){#app{display:block;padding:10px}#inspector{position:static}#timeline{margin-top:14px}#topbar{flex-wrap:wrap}#stage{width:100%}#inspector{margin:14px 0}#inspector .pane{max-height:none}.trk{grid-template-columns:80px minmax(0,1fr)}#imgedit,#timeline .tlhint{margin-left:0}}
+#imglane{height:60px}
+#imglane .clip{top:6px;bottom:6px}
+#imgedit{margin:8px 0 4px 132px}
+#timeline .tlhint{margin:8px 0 0 132px;font-size:11px;opacity:.55;font-weight:600}
+@media(max-width:1000px){#app{display:block;padding:10px}#preview{height:auto}#monitor{container-type:normal;padding:8px}#stage{width:100%}#inspector{height:auto;margin:var(--gap) 0}#inspector .pane{max-height:none;min-height:0}#timeline{margin-top:var(--gap)}#topbar{flex-wrap:wrap}.trk{grid-template-columns:80px minmax(0,1fr)}#imgedit,#timeline .tlhint{margin-left:0}}
+#bmname{flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -187,7 +190,7 @@ select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px 
 <div id="errbar" hidden></div>
 <div id="app">
 <section id="preview">
-  <div id="stage"><canvas id="c" width="1280" height="720"></canvas></div>
+  <div id="monitor"><div id="stage"><canvas id="c" width="1280" height="720"></canvas></div></div>
   <div id="bar">
     <button id="play" class="primary">▶ Play</button>
     <span id="time">0:00 / 0:00</span>
@@ -245,6 +248,7 @@ select{font:600 12px Nunito,sans-serif;background:#fff;color:#4a2a52;border:1px 
       <div class="row"><label>Fit <select id="bfit"><option value="cover">Cover</option><option value="contain">Contain</option></select></label>
         <label>Dim <input id="bdim" type="range" min="0" max="0.8" step="0.05" value="0.25"></label></div>
       <label class="chk"><input type="checkbox" id="btextover" checked> Show title text over media</label>
+      <label class="chk"><input type="checkbox" id="bfill" checked> Fill empty gaps in the image track with this media</label>
     </div>
     <div class="grp">
       <div class="lbl">Closing card</div>
@@ -430,6 +434,10 @@ function lyricBlock(c, t) {
     const fadeOut = 1 - clamp((t - (cur.end + 0.7)) / 0.4);
     if (idx > 0 && since < 0.4) { const pl = LY[idx - 1]; drawLine(c, pl, pl.end, 1 - since / 0.4, -22 * (since / 0.4), 1); }
     drawLine(c, cur, t, clamp(since / 0.25) * fadeOut, (1 - ease(clamp(since / 0.45))) * 22, pop);
+  } else if (!LY.length && !RENDER) {
+    c.save(); c.textAlign = 'center'; c.globalAlpha = 0.8 + 0.2 * Math.sin(t * 2 + performance.now() / 700);
+    c.font = `${WR} 46px ${FR}`; c.fillStyle = PAL.rBase; c.fillText('Your lyrics appear here', 960, 150);
+    c.globalAlpha = 0.85; c.font = `${WE} 24px ${NU}`; c.fillStyle = PAL.eBase; c.fillText('Open the Lyrics tab to paste and tap-sync', 960, 196); c.restore();
   } else {
     const cols = [PAL.prog[0], PAL.prog[1], '#7fd6c4'];
     cols.forEach((col, i) => { c.fillStyle = col; c.beginPath(); circ(c, 900 + i * 60, 160 - Math.abs(Math.sin(t * 4 + i * 0.7)) * 26, 13); c.fill(); });
@@ -520,30 +528,55 @@ const BANNER = {
   dur: Math.max(1, +(P.get('bd') || 8)),
   style: ['card', 'ribbon', 'minimal', 'glow'].includes(P.get('bst')) ? P.get('bst') : 'card',
   anim: ['fadeup', 'zoom', 'slide', 'fade'].includes(P.get('ban')) ? P.get('ban') : 'fadeup',
-  media: null, mkind: '', mname: '', fit: 'cover', dim: 0.25, textOver: true,
+  media: null, mkind: '', mname: '', fit: 'cover', dim: 0.25, textOver: true, fillGaps: true,
   endShow: P.get('bendshow') !== '0',
   endText: P.has('bend') ? P.get('bend') : 'thank you for listening'
 };
+let POSTER = false, MEDIA_USED = false; // paused at the start: show the finished title frame instead of the fade-in's empty first frame
 function bannerFit(c, w, h, mode) {
   const s = mode === 'contain' ? Math.min(TW / w, TH / h) : Math.max(TW / w, TH / h);
   return [(TW - w * s) / 2, (TH - h * s) / 2, w * s, h * s];
 }
-function drawBannerMedia(c, t, a) {
+function drawBannerMedia(c, t, a, ken) {
   const m = BANNER.media; if (!m) return false;
   const vid = BANNER.mkind === 'video';
   if (vid) {
-    const dur = m.duration || 1, want = (((t - BANNER.start) % dur) + dur) % dur;
+    const dur = m.duration || 1, want = ((t % dur) + dur) % dur;
     if (!RENDER && !AUD.paused) { if (m.paused) m.play().catch(() => {}); if (Math.abs(m.currentTime - want) > 0.4) m.currentTime = want; }
     else { if (!m.paused) m.pause(); if (Math.abs(m.currentTime - want) > 0.05) m.currentTime = want; }
     if (m.readyState < 2) return false;
   } else if (!m.complete || !m.naturalWidth) return false;
+  MEDIA_USED = true;
   const w = vid ? m.videoWidth : m.naturalWidth, h = vid ? m.videoHeight : m.naturalHeight;
-  const [x, y, dw, dh] = bannerFit(c, w, h, BANNER.fit);
+  let [x, y, dw, dh] = bannerFit(c, w, h, BANNER.fit);
+  if (ken) { const z = 1 + 0.05 * (0.5 + 0.5 * Math.sin(t * 0.12)); x -= (dw * z - dw) / 2; y -= (dh * z - dh) / 2; dw *= z; dh *= z; }
   c.save(); c.beginPath(); c.rect(0, 0, TW, TH); c.clip(); c.globalAlpha = a;
   if (BANNER.fit === 'contain') { c.fillStyle = '#000'; c.fillRect(0, 0, TW, TH); }
   c.drawImage(m, x, y, dw, dh);
   c.fillStyle = `rgba(0,0,0,${BANNER.dim})`; c.fillRect(0, 0, TW, TH);
   c.restore(); return true;
+}
+/* how much of the top panel is covered by a still / uploaded clip at time t (0..1) */
+function clipCoverage(t) {
+  let m = 0;
+  if (typeof STILLS !== 'undefined' && typeof stillImgs !== 'undefined') {
+    const k = DUR / STILLS_REF;
+    for (const S of STILLS) {
+      if (!stillImgs[S.f]) continue;
+      const s = S.s * k, e = S.e * k; if (t < s || t > e) continue;
+      m = Math.max(m, ease(clamp((t - s) / STILL_FADE)) * ease(clamp((e - t) / STILL_FADE)));
+    }
+  }
+  for (const u of UCLIPS) {
+    if (!u.img || !u.img.complete || !u.img.naturalWidth || t < u.s || t > u.e) continue;
+    m = Math.max(m, clamp((t - u.s) / 0.6) * clamp((u.e - t) / 0.6));
+  }
+  return m;
+}
+function drawGapFill(c, t) {
+  if (!BANNER.media || !BANNER.fillGaps) return;
+  const a = 1 - clipCoverage(t);
+  if (a > 0.01) drawBannerMedia(c, t, a, true);
 }
 function bannerText(c, o) {
   const lines = [];
@@ -587,10 +620,10 @@ function drawBannerCard(c, t) {
 /* ---------------- title / ending overlays ---------------- */
 function drawOverlay(c, t, D) {
   const bs = BANNER.start, bd = BANNER.dur;
-  const a = ease(clamp((t - bs) / 1.2)) * (1 - ease(clamp((t - bs - bd) / 1.6)));
+  const poster = POSTER && t < bs + 1.2;
+  const a = poster ? 1 : ease(clamp((t - bs) / 1.2)) * (1 - ease(clamp((t - bs - bd) / 1.6)));
   if (BANNER.show && a > 0.01) {
-    const hasMedia = drawBannerMedia(c, t, a);
-    if (!hasMedia && BANNER.media && BANNER.mkind === 'video' && !BANNER.media.paused) BANNER.media.pause();
+    const hasMedia = drawBannerMedia(c, t, a, false);
     if ((!hasMedia || BANNER.textOver) && (BANNER.l1 || BANNER.l2 || BANNER.artist)) {
       c.save(); c.globalAlpha = a;
       if (BANNER.anim === 'fadeup') c.translate(0, (1 - a) * 16);
@@ -598,7 +631,14 @@ function drawOverlay(c, t, D) {
       else if (BANNER.anim === 'slide') c.translate((1 - a) * -240, 0);
       drawBannerCard(c, t); c.restore();
     }
-  } else if (BANNER.media && BANNER.mkind === 'video' && !BANNER.media.paused) BANNER.media.pause();
+  }
+  if (poster) {
+    const pr = 0.5 + 0.5 * Math.sin(t * 3 + performance.now() / 600);
+    c.save(); c.translate(960, 610);
+    c.globalAlpha = 0.25 * (1 - pr); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 52 + pr * 22, 0, TAU); c.fill();
+    c.globalAlpha = 0.92; c.shadowColor = 'rgba(0,0,0,0.3)'; c.shadowBlur = 22; c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 46, 0, TAU); c.fill();
+    c.shadowBlur = 0; c.fillStyle = PAL.rFill; c.beginPath(); c.moveTo(-14, -22); c.lineTo(26, 0); c.lineTo(-14, 22); c.closePath(); c.fill(); c.restore();
+  }
   const b = BANNER.endShow ? ease(clamp((t - (D - 9)) / 1.5)) : 0; // closing card
   if (b > 0.01 && BANNER.endText) {
     c.save(); c.globalAlpha = b; c.textAlign = 'center'; c.lineJoin = 'round';
@@ -636,7 +676,9 @@ function drawUserClips(c, t) {
 function draw(t) {
   const c = ctx; c.setTransform(cv.width / 1920, 0, 0, cv.height / 1080, 0, 0);
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.textAlign = 'left';
+  MEDIA_USED = false;
   drawTop(c, t, DUR); drawUserClips(c, t); drawOverlay(c, t, DUR); drawBottom(c, t, DUR);
+  if (BANNER.media && BANNER.mkind === 'video' && !MEDIA_USED && !BANNER.media.paused) BANNER.media.pause();
 }
 window.renderFrame = t => draw(t);
 const fontsReady = Promise.all([document.fonts.load(`600 40px Fredoka`), document.fonts.load(`700 30px Nunito`), loadStills()]).catch(() => {});
@@ -701,6 +743,8 @@ if (!RENDER) {
   $('bfit').onchange = e => { BANNER.fit = e.target.value; };
   $('bdim').oninput = e => { BANNER.dim = +e.target.value; };
   $('btextover').onchange = e => { BANNER.textOver = e.target.checked; };
+  $('bfill').checked = BANNER.fillGaps;
+  $('bfill').onchange = e => { BANNER.fillGaps = e.target.checked; };
   $('bendshow').onchange = e => { BANNER.endShow = e.target.checked; };
   $('bend').oninput = e => { BANNER.endText = e.target.value; };
   $('bstart').onchange = e => { if (isFinite(+e.target.value)) BANNER.start = Math.max(0, +e.target.value); e.target.value = BANNER.start; };
@@ -1103,6 +1147,7 @@ if (!RENDER) {
   (function loop() {
     if (ready) {
       const t = AUD.currentTime || 0;
+      POSTER = AUD.paused && !(XREC && XREC.state !== 'inactive');
       try { draw(t); } catch (err) { if (!loopErr) { loopErr = true; const eb = $('errbar'); eb.hidden = false; eb.textContent = 'Stage draw error: ' + err.message; console.error(err); } }
       try { drawWave(t); drawRuler(t); drawLyLane(t); updateLanePlay(t); updateSyncPlayback(t); } catch (err) { console.error(err); }
       if (document.activeElement !== seek) seek.value = t;

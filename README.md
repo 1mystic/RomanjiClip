@@ -10,7 +10,7 @@ Shipped:
 - Image/slide track synced to the timeline (built-in stills + uploads, drag blocks to move, start/end editor, stills.js exporter)
 - Tap-to-sync lyrics (Space = tap, Backspace = undo) + per-line timings table (edit start AND end times, click a row to pause + seek for fine-tuning, ▶ per-row preview, Apply to preview, download lyrics.js)
 - Studio layout: stage + transport, multi-track timeline (ruler, audio waveform, image track, lyric lane), tabbed inspector (Lyrics / Banner / Theme / Export)
-- Editable title banner: text, 4 styles (card, ribbon, minimal, glow), 4 animations, custom image or video banner media, editable closing card, render-link export via URL params
+- Editable title banner: text, 4 styles (card, ribbon, minimal, glow), 4 animations, custom image or video banner media (also fills empty gaps in the image track, toggleable), editable closing card, render-link export via URL params
 - Theme studio (🎨 Theme): 4 lyric-panel templates x 3 variants each, 8 color palettes, 4 font sets — permute freely; Sakura · Marshmallow · scallop defaults always kept; render-link export via URL params
 - One-click export (⬇ Export): realtime 1080p `.webm` with song audio, recorded in the browser
 - Load lyrics from .js/.json/.txt; `romaji | English` paste format with section-tag/junk stripping

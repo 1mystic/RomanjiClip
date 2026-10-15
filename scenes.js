@@ -434,6 +434,7 @@ function drawTop(c, t, D) {
     const a = clamp((t - (cuts[idx + 1] - FADE / 2)) / FADE);
     if (a > 0) drawScene(idx + 1, ease(a));
   }
+  if (typeof drawGapFill === 'function') drawGapFill(c, t, D);
   if (typeof drawStills === 'function') drawStills(c, t, D);
   // soft vignette
   const v = c.createRadialGradient(TW / 2, TH / 2, TH * 0.55, TW / 2, TH / 2, TW * 0.62);

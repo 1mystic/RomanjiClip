@@ -124,6 +124,12 @@ body{background:radial-gradient(1200px 600px at 15% -10%,#3a2d5e 0%,transparent 
 #topbar .brand small{opacity:.5;font-size:11px;font-weight:600}
 #topbar .acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #topbar .acts .btn,#topbar .acts button{padding:7px 14px;font-size:12px}
+#autosaveWrap{display:flex;flex-direction:column;gap:1px;max-width:360px;margin-left:4px;padding:4px 10px;border-radius:10px;background:#241b39;border:1px solid #ffffff1a;line-height:1.25}
+#autosaveState{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#d8caee}
+#autosaveNote{font-size:10px;opacity:.72}
+#autosaveWrap[data-state="saving"] #autosaveState{color:#ffd24d}
+#autosaveWrap[data-state="saved"] #autosaveState,#autosaveWrap[data-state="restored"] #autosaveState{color:#a6f3c7}
+#autosaveWrap[data-state="warn"] #autosaveState,#autosaveWrap[data-state="unavailable"] #autosaveState{color:#ff9aa8}
 #errbar{padding:8px 18px;color:#ffd7e0;background:#5a1f2e;border-bottom:1px solid #ff7fae55;font-size:13px}
 :root{--rowh:clamp(440px,calc(100vh - 400px),800px);--gap:12px;--pad:14px;--line:#ffffff14}
 #app{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto auto;gap:var(--gap);max-width:1760px;margin:0 auto;padding:var(--gap) 16px 20px;align-items:stretch}
@@ -272,8 +278,10 @@ code{background:#1b1530;border-radius:5px;padding:1px 5px;font-size:11px}
   <span class="acts">
     <label class="btn">Load audio<input id="mp3" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden></label>
     <label class="btn">Load lyrics<input id="lyf" type="file" accept=".js,.json,.txt" hidden></label>
+    <button class="alt" id="restoreSession">↺ Restore last session</button>
     <button class="alt" id="syncbtn">⏱ Sync lyrics</button>
     <button class="alt" id="fs">⛶ Fullscreen</button>
+    <span id="autosaveWrap" data-state="idle"><span id="autosaveState">Autosave: idle</span><small id="autosaveNote">Local to this browser/site origin. Re-select local audio/uploaded media after reload, or use template export/import.</small></span>
   </span>
 </header>
 <div id="errbar" hidden></div>
@@ -426,6 +434,7 @@ const AUD = document.getElementById('a');
 let DUR = +(P.get('dur') || 334.29);
 if (RENDER) { document.body.classList.add('render'); cv.width = +P.get('w') || 1920; cv.height = +P.get('h') || 1080; }
 const $ = id => document.getElementById(id);
+let queueSessionSave = () => {};
 
 /* ---------------- lyrics model ---------------- */
 let LY = [];
@@ -436,6 +445,7 @@ function setLyrics(arr) {
     const nx = LY[i + 1]; l.end = l.e != null ? l.e : Math.min(nx ? nx.t - 0.12 : l.t + 8, l.t + 9);
     if (l.end < l.t + 0.5) l.end = l.t + 0.5;
   });
+  queueSessionSave('lyrics');
 }
 setLyrics(window.LYRICS);
 
@@ -480,12 +490,12 @@ const TPLNAMES = ['minimal', 'scallop', 'neon', 'paper'];
 const TPLVARS = { scallop:['Hearts','Gingham','Stars'], minimal:['Dark','Frost','Gradient'], neon:['Glow','Grid','Frame'], paper:['Ruled','Graph','Kraft'] };
 let themeState = { pal:'Studio', font:'Studio Sans', tpl:'minimal', vr:0, bd:'aurora', st:0 };
 let PAL = PALETTES[0];
-function setPalette(name) { PAL = PALETTES.find(p => p.name === name) || PALETTES[0]; themeState.pal = PAL.name; }
-function setFont(name) { const f = FONTSETS.find(f => f.name === name) || FONTSETS[0]; themeState.font = f.name; FR = f.fr; NU = f.nu; WR = f.wr; WE = f.we; LY.forEach(l => { l._lay = 0; }); }
-function setTemplate(name) { themeState.tpl = TPLNAMES.includes(name) ? name : TPLNAMES[0]; themeState.vr = Math.min(themeState.vr, 2); }
-function setStills(on) { themeState.st = +on ? 1 : 0; }
-function setBackdrop(id) { themeState.bd = BACKDROPS.some(b => b.id === id) ? id : 'aurora'; }
-function setVariant(n) { n = Math.round(+n); themeState.vr = n >= 0 && n <= 2 ? n : 0; }
+function setPalette(name) { PAL = PALETTES.find(p => p.name === name) || PALETTES[0]; themeState.pal = PAL.name; queueSessionSave('theme'); }
+function setFont(name) { const f = FONTSETS.find(f => f.name === name) || FONTSETS[0]; themeState.font = f.name; FR = f.fr; NU = f.nu; WR = f.wr; WE = f.we; LY.forEach(l => { l._lay = 0; }); queueSessionSave('theme'); }
+function setTemplate(name) { themeState.tpl = TPLNAMES.includes(name) ? name : TPLNAMES[0]; themeState.vr = Math.min(themeState.vr, 2); queueSessionSave('theme'); }
+function setStills(on) { themeState.st = +on ? 1 : 0; queueSessionSave('theme'); }
+function setBackdrop(id) { themeState.bd = BACKDROPS.some(b => b.id === id) ? id : 'aurora'; queueSessionSave('theme'); }
+function setVariant(n) { n = Math.round(+n); themeState.vr = n >= 0 && n <= 2 ? n : 0; queueSessionSave('theme'); }
 function getTheme() { return { ...themeState }; }
 function themeToParams() { return { pal:themeState.pal, font:themeState.font, tpl:themeState.tpl, vr:String(themeState.vr), bd:themeState.bd, st:String(themeState.st) }; }
 
@@ -502,6 +512,7 @@ function applyProjectTemplate(id) {
   const t = PROJECT_TEMPLATES.find(x => x.id === id); if (!t) return;
   setBackdrop(t.theme.bd); setTemplate(t.theme.tpl); setVariant(t.theme.vr); setPalette(t.theme.pal); setFont(t.theme.font); setStills(t.theme.st);
   Object.assign(BANNER, t.banner);
+  queueSessionSave('template');
 }
 
 /* ---------------- text helpers ---------------- */
@@ -835,6 +846,110 @@ setPalette(P.get('pal') || 'Studio'); setFont(P.get('font') || 'Studio Sans'); s
 
 /* ---------------- frame ---------------- */
 let UCLIPS = []; // session image clips: {id,name,img,s,e} in absolute song seconds
+const SESSION_SCHEMA = 1;
+const SESSION_KEY = 'romanjiclip.autosave.v1';
+const SESSION_DEBOUNCE_MS = 450;
+let SESSION_BOOT = null, SESSION_AUDIO_META = null, SESSION_READ_STATE = 'empty';
+let SESSION_TIMER = 0, SESSION_READY = false, SESSION_RESTORING = false;
+let refreshThemePanel = () => {};
+const SESSION_STORE = (() => {
+  try {
+    const s = window.localStorage, k = '__romanjiClipStorageCheck__';
+    s.setItem(k, '1'); s.removeItem(k);
+    return s;
+  } catch (err) { return null; }
+})();
+function setAutosaveStatus(msg, state = 'idle') {
+  const wrap = $('autosaveWrap'), st = $('autosaveState');
+  if (wrap) wrap.dataset.state = state;
+  if (st) st.textContent = 'Autosave: ' + msg;
+}
+function sNum(v, d) { return (v !== null && v !== '' && isFinite(+v)) ? +v : d; }
+function sStr(v, d) { return typeof v === 'string' ? v : d; }
+function sBool(v, d) { return typeof v === 'boolean' ? v : d; }
+function sessionData() {
+  return {
+    app: 'RomanjiClip',
+    schema: SESSION_SCHEMA,
+    savedAt: new Date().toISOString(),
+    lyrics: LY.map(l => ({ t: l.t, e: l.e, romaji: l.romaji, en: l.en })),
+    theme: getTheme(),
+    banner: { show: BANNER.show, l1: BANNER.l1, l2: BANNER.l2, artist: BANNER.artist, start: BANNER.start, dur: BANNER.dur, style: BANNER.style, anim: BANNER.anim,
+      fit: BANNER.fit, dim: BANNER.dim, textOver: BANNER.textOver, fillGaps: BANNER.fillGaps, endShow: BANNER.endShow, endText: BANNER.endText },
+    stills: (typeof STILLS !== 'undefined' ? STILLS : []).map(s => ({ f: s.f, s: s.s, e: s.e })),
+    userClips: UCLIPS.map(u => ({ name: u.name, s: u.s, e: u.e })),
+    audioMeta: SESSION_AUDIO_META ? { ...SESSION_AUDIO_META } : null
+  };
+}
+function saveSessionNow() {
+  if (!SESSION_STORE || !SESSION_READY || SESSION_RESTORING || RENDER) return;
+  setAutosaveStatus('saving…', 'saving');
+  try {
+    SESSION_STORE.setItem(SESSION_KEY, JSON.stringify(sessionData()));
+    setAutosaveStatus('saved', 'saved');
+  } catch (err) {
+    if (err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED')) setAutosaveStatus('warning — storage quota reached', 'warn');
+    else setAutosaveStatus('unavailable', 'unavailable');
+  }
+}
+function queueSessionSaveNow() {
+  if (!SESSION_STORE || !SESSION_READY || SESSION_RESTORING || RENDER) return;
+  clearTimeout(SESSION_TIMER);
+  SESSION_TIMER = setTimeout(saveSessionNow, SESSION_DEBOUNCE_MS);
+}
+queueSessionSave = queueSessionSaveNow;
+function readSavedSession() {
+  if (!SESSION_STORE) return null;
+  try {
+    const raw = SESSION_STORE.getItem(SESSION_KEY);
+    if (!raw) { SESSION_READ_STATE = 'empty'; return null; }
+    const s = JSON.parse(raw);
+    if (!s || s.app !== 'RomanjiClip' || s.schema !== SESSION_SCHEMA) { SESSION_READ_STATE = 'malformed'; return null; }
+    SESSION_READ_STATE = 'ok';
+    return s;
+  } catch (err) { SESSION_READ_STATE = 'malformed'; return null; }
+}
+function applySavedSession(s, fromBoot = false) {
+  if (!s || s.app !== 'RomanjiClip') return false;
+  SESSION_RESTORING = true;
+  try {
+    if (Array.isArray(s.lyrics)) setLyrics(s.lyrics);
+    const th = s.theme || {};
+    setBackdrop(th.bd); setTemplate(th.tpl); setVariant(sNum(th.vr, 0)); setPalette(th.pal); setFont(th.font); setStills(sNum(th.st, 0));
+    const b = s.banner || {};
+    Object.assign(BANNER, {
+      show: sBool(b.show, true), l1: sStr(b.l1, ''), l2: sStr(b.l2, ''), artist: sStr(b.artist, ''), start: Math.max(0, sNum(b.start, 0)), dur: Math.max(1, sNum(b.dur, 8)),
+      style: ['cinematic', 'card', 'ribbon', 'minimal', 'glow'].includes(b.style) ? b.style : 'cinematic',
+      anim: ['fadeup', 'zoom', 'slide', 'fade'].includes(b.anim) ? b.anim : 'fadeup', fit: b.fit === 'contain' ? 'contain' : 'cover',
+      dim: Math.min(0.8, Math.max(0, sNum(b.dim, 0.25))), textOver: sBool(b.textOver, true), fillGaps: sBool(b.fillGaps, true),
+      endShow: sBool(b.endShow, true), endText: sStr(b.endText, '')
+    });
+    if (Array.isArray(s.stills) && typeof STILLS !== 'undefined') {
+      const keep = s.stills.map(x => { const o = STILLS.find(st => st.f === x.f); return o ? Object.assign(o, { s: sNum(x.s, o.s), e: sNum(x.e, o.e) }) : null; }).filter(Boolean);
+      STILLS.length = 0; keep.forEach(o => STILLS.push(o));
+    }
+    if (s.audioMeta && typeof s.audioMeta === 'object') {
+      SESSION_AUDIO_META = {
+        name: sStr(s.audioMeta.name, ''),
+        type: sStr(s.audioMeta.type, ''),
+        size: Math.max(0, sNum(s.audioMeta.size, 0)),
+        lastModified: Math.max(0, sNum(s.audioMeta.lastModified, 0)),
+        duration: s.audioMeta.duration != null && isFinite(+s.audioMeta.duration) ? +s.audioMeta.duration : null
+      };
+      if (SESSION_AUDIO_META.name) $('fname').textContent = '♪ ' + SESSION_AUDIO_META.name + ' (re-select file)';
+    } else SESSION_AUDIO_META = null;
+    if (!fromBoot) {
+      if (typeof buildTable === 'function') { activeRow = -1; buildTable(); }
+      if (typeof syncBannerInputs === 'function') syncBannerInputs();
+      if (typeof refreshLane === 'function') refreshLane();
+      refreshThemePanel();
+    }
+    return true;
+  } finally { SESSION_RESTORING = false; }
+}
+SESSION_BOOT = readSavedSession();
+if (SESSION_BOOT) applySavedSession(SESSION_BOOT, true);
+
 function drawUserClips(c, t) {
   const FADE = 0.6;
   const list = UCLIPS.slice().sort((a, b) => a.s - b.s);
@@ -870,7 +985,15 @@ if (!RENDER) {
   const play = $('play'), seek = $('seek'), tl = $('time');
   let ready = false; const goReady = () => { ready = true; };
   fontsReady.then(goReady); setTimeout(goReady, 2500);
-  AUD.addEventListener('loadedmetadata', () => { if (isFinite(AUD.duration)) { DUR = AUD.duration; seek.max = DUR; const wt = $('wtime'); if (wt) wt.textContent = fmt(0) + ' / ' + fmt(DUR); if (typeof refreshLane === 'function') refreshLane(); } });
+  const setAudioMetaFromFile = f => {
+    SESSION_AUDIO_META = { name: f.name || '', type: f.type || '', size: Math.max(0, +f.size || 0), lastModified: Math.max(0, +f.lastModified || 0), duration: null };
+  };
+  AUD.addEventListener('loadedmetadata', () => {
+    if (isFinite(AUD.duration)) {
+      DUR = AUD.duration; seek.max = DUR; const wt = $('wtime'); if (wt) wt.textContent = fmt(0) + ' / ' + fmt(DUR); if (typeof refreshLane === 'function') refreshLane();
+      if (SESSION_AUDIO_META) { SESSION_AUDIO_META.duration = +AUD.duration.toFixed(3); queueSessionSave('audio'); }
+    }
+  });
   play.onclick = () => { AUD.paused ? AUD.play() : AUD.pause(); };
   AUD.onplay = () => play.textContent = '❚❚ Pause'; AUD.onpause = () => play.textContent = '▶ Play';
   seek.oninput = () => { AUD.currentTime = +seek.value; };
@@ -880,8 +1003,10 @@ if (!RENDER) {
     if (AUD.src.startsWith('blob:')) URL.revokeObjectURL(AUD.src);
     AUD.src = URL.createObjectURL(f);
     $('fname').textContent = '♪ ' + f.name;
+    setAudioMetaFromFile(f);
     try { await buildPeaks(await f.arrayBuffer()); } catch (err) { PEAKS_READY = false; }
     if (typeof refreshLane === 'function') refreshLane();
+    queueSessionSave('audio');
   }
   $('mp3').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadAudioFile(f); };
   $('waveload').onclick = () => $('mp3').click();
@@ -901,6 +1026,24 @@ if (!RENDER) {
   }
   document.querySelectorAll('#tabbar .tab').forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
   $('syncbtn').onclick = () => { showTab('sync'); $('inspector').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); $('paste').focus(); };
+  $('restoreSession').onclick = () => {
+    const saved = readSavedSession();
+    if (!saved) { setAutosaveStatus(SESSION_READ_STATE === 'malformed' ? 'warning — saved data malformed' : 'nothing saved yet', 'warn'); return; }
+    try {
+      if (!applySavedSession(saved, false)) throw new Error('restore failed');
+      setAutosaveStatus('restored', 'restored');
+      const audioHint = SESSION_AUDIO_META && SESSION_AUDIO_META.name ? `\n\nAudio "${SESSION_AUDIO_META.name}" must be selected again after reload.` : '';
+      const clipHint = Array.isArray(saved.userClips) && saved.userClips.length ? `\nUploaded images (${saved.userClips.length}) are metadata-only in autosave; re-upload them or import a template file.` : '';
+      if (audioHint || clipHint) alert('Session restored.' + audioHint + clipHint);
+    } catch (err) { setAutosaveStatus('warning — saved data malformed', 'warn'); }
+  };
+  if (!SESSION_STORE) {
+    setAutosaveStatus('unavailable in this browser', 'unavailable');
+    $('restoreSession').disabled = true;
+  } else if (SESSION_BOOT) setAutosaveStatus('restored on load', 'restored');
+  else if (SESSION_READ_STATE === 'malformed') setAutosaveStatus('warning — saved data malformed', 'warn');
+  else setAutosaveStatus('ready (local-only)', 'idle');
+  SESSION_READY = true;
 
   /* ----- shared render link ----- */
   function buildRenderUrl() {
@@ -926,21 +1069,21 @@ if (!RENDER) {
     $('bendshow').checked = BANNER.endShow; $('bend').value = BANNER.endText;
   }
   syncBannerInputs();
-  $('bshow').onchange = e => { BANNER.show = e.target.checked; };
-  $('bl1').oninput = e => { BANNER.l1 = e.target.value; };
-  $('bl2').oninput = e => { BANNER.l2 = e.target.value; };
-  $('bart').oninput = e => { BANNER.artist = e.target.value; };
-  $('bstyle').onchange = e => { BANNER.style = e.target.value; };
-  $('banim').onchange = e => { BANNER.anim = e.target.value; };
-  $('bfit').onchange = e => { BANNER.fit = e.target.value; };
-  $('bdim').oninput = e => { BANNER.dim = +e.target.value; };
-  $('btextover').onchange = e => { BANNER.textOver = e.target.checked; };
+  $('bshow').onchange = e => { BANNER.show = e.target.checked; queueSessionSave('banner'); };
+  $('bl1').oninput = e => { BANNER.l1 = e.target.value; queueSessionSave('banner'); };
+  $('bl2').oninput = e => { BANNER.l2 = e.target.value; queueSessionSave('banner'); };
+  $('bart').oninput = e => { BANNER.artist = e.target.value; queueSessionSave('banner'); };
+  $('bstyle').onchange = e => { BANNER.style = e.target.value; queueSessionSave('banner'); };
+  $('banim').onchange = e => { BANNER.anim = e.target.value; queueSessionSave('banner'); };
+  $('bfit').onchange = e => { BANNER.fit = e.target.value; queueSessionSave('banner'); };
+  $('bdim').oninput = e => { BANNER.dim = +e.target.value; queueSessionSave('banner'); };
+  $('btextover').onchange = e => { BANNER.textOver = e.target.checked; queueSessionSave('banner'); };
   $('bfill').checked = BANNER.fillGaps;
-  $('bfill').onchange = e => { BANNER.fillGaps = e.target.checked; };
-  $('bendshow').onchange = e => { BANNER.endShow = e.target.checked; };
-  $('bend').oninput = e => { BANNER.endText = e.target.value; };
-  $('bstart').onchange = e => { if (isFinite(+e.target.value)) BANNER.start = Math.max(0, +e.target.value); e.target.value = BANNER.start; };
-  $('bdur').onchange = e => { if (isFinite(+e.target.value)) BANNER.dur = Math.max(1, +e.target.value); e.target.value = BANNER.dur; };
+  $('bfill').onchange = e => { BANNER.fillGaps = e.target.checked; queueSessionSave('banner'); };
+  $('bendshow').onchange = e => { BANNER.endShow = e.target.checked; queueSessionSave('banner'); };
+  $('bend').oninput = e => { BANNER.endText = e.target.value; queueSessionSave('banner'); };
+  $('bstart').onchange = e => { if (isFinite(+e.target.value)) BANNER.start = Math.max(0, +e.target.value); e.target.value = BANNER.start; queueSessionSave('banner'); };
+  $('bdur').onchange = e => { if (isFinite(+e.target.value)) BANNER.dur = Math.max(1, +e.target.value); e.target.value = BANNER.dur; queueSessionSave('banner'); };
   $('bprev').onclick = () => { AUD.currentTime = BANNER.start; AUD.play().catch(() => {}); };
   $('bcopy').onclick = copyRenderLink;
   function clearBannerMedia() {
@@ -948,6 +1091,7 @@ if (!RENDER) {
     if (BANNER.media && BANNER.media.src && BANNER.media.src.startsWith('blob:')) URL.revokeObjectURL(BANNER.media.src);
     BANNER.media = null; BANNER.mkind = ''; BANNER.mname = '';
     $('bmname').textContent = 'built-in card only'; $('bmediaclear').disabled = true;
+    queueSessionSave('banner');
   }
   $('bmediaclear').onclick = clearBannerMedia;
   function setBannerMedia(url, isVid, name) {
@@ -957,6 +1101,7 @@ if (!RENDER) {
       clearBannerMedia(); BANNER.media = el; BANNER.mkind = isVid ? 'video' : 'image'; BANNER.mname = name;
       $('bmname').textContent = name; $('bmediaclear').disabled = false;
       if (!BANNER.show) { BANNER.show = true; $('bshow').checked = true; }
+      queueSessionSave('banner');
     };
     el.src = url;
   }
@@ -986,6 +1131,7 @@ if (!RENDER) {
       $('lookRow').querySelectorAll('.tplcard').forEach(x => { const t = PROJECT_TEMPLATES.find(p => p.id === x.dataset.id); x.classList.toggle('sel', Object.keys(t.theme).every(k => th[k] === t.theme[k])); });
       buildVariants(th);
     }
+    refreshThemePanel = refreshSel;
     function buildVariants(th) {
       const row = $('vrRow'), names = TPLVARS[th.tpl] || ['A', 'B', 'C'];
       if (row.dataset.tpl !== th.tpl) { row.dataset.tpl = th.tpl; row.innerHTML = '';
@@ -1236,6 +1382,7 @@ if (!RENDER) {
       const u = UCLIPS.find(x => x.id === c.id); if (u) { u.s = s; u.e = e; }
     }
     c.s = s; c.e = e;
+    queueSessionSave('clips');
   }
   function selectClip(c, seekIt = true) {
     selClip = c ? { kind: c.kind, idx: c.idx, id: c.id } : null;
@@ -1278,6 +1425,7 @@ if (!RENDER) {
     if (c.kind === 'still') STILLS.splice(c.idx, 1);
     else { const i = UCLIPS.findIndex(u => u.id === c.id); if (i >= 0) UCLIPS.splice(i, 1); }
     selClip = null; fitSnap = null; $('imgfitundo').hidden = true; renderLane(); syncEditor();
+    queueSessionSave('clips');
   };
   lane.addEventListener('pointerdown', e => {
     if (e.target !== lane) return;
@@ -1304,6 +1452,7 @@ if (!RENDER) {
       else { const u = UCLIPS.find(x => x.id === s.id); if (u) { u.s = s.s; u.e = s.e; } }
     });
     fitSnap = null; $('imgfitundo').hidden = true; renderLane(); syncEditor();
+    queueSessionSave('clips');
   };
   $('imgadd').onchange = async e => {
     const files = [...e.target.files]; if (!files.length) return;
@@ -1543,10 +1692,13 @@ if (!RENDER) {
         if (!isFinite(v)) return;
         l.e = v;
       }
-    } else return;
+    } else if (inp === ins[2]) l.romaji = inp.value;
+    else if (inp === ins[3]) l.en = inp.value;
+    else return;
     const nx = LY[idx + 1];
     l.end = l.e != null ? l.e : Math.min(nx ? nx.t - 0.12 : l.t + 8, l.t + 9);
     if (l.end < l.t + 0.5) l.end = l.t + 0.5;
+    queueSessionSave('lyrics');
   });
   $('apply').onclick = () => { setLyrics(readTable()); activeRow = -1; buildTable(); };
   $('dl').onclick = () => {

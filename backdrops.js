@@ -6,6 +6,7 @@ const BACKDROPS = [
   { id: 'hanami', name: 'Hanami Mist' },
   { id: 'tsuki', name: 'Tsuki Night' },
   { id: 'washi', name: 'Washi Paper' },
+  { id: 'sumi', name: 'Sumi Ink' },
   { id: 'seigaiha', name: 'Seigaiha Waves' },
   { id: 'yuuyake', name: 'Yuuyake Sky' },
   { id: 'aurora', name: 'Aurora' },
@@ -140,6 +141,19 @@ function bdWashi(c, t) {
   for (let k = 0; k < 3; k++) { const y = TH * (0.72 + k * 0.08); c.beginPath(); c.roundRect(TW * 0.12 + k * 70 + Math.sin(t * 0.3 + k) * 20, y, TW * 0.7 - k * 140, 7 - k * 1.5, 4); c.fill(); }
   fallingPetals(c, t, 10, ['#f2a0b0', '#e8a9a0'], 9);
 }
+function bdSumi(c, t) {
+  c.fillStyle = grad(c, 0, 0, 0, TH, [[0, '#f7f5ef'], [1, '#e6e3da']]); c.fillRect(0, 0, TW, TH);
+  c.save(); c.strokeStyle = 'rgba(80,80,80,0.06)'; c.lineWidth = 1;
+  for (let i = 0; i < 160; i++) { const x = rnd(i * 2.3) * TW, y = rnd(i * 4.9) * TH, l = 8 + rnd(i * 7.7) * 30, a = rnd(i * 1.9) * Math.PI; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+  c.restore();
+  const sx = TW * 0.68 + Math.sin(t * 0.1) * 8, sy = TH * 0.32;
+  c.fillStyle = 'rgba(200,50,60,0.92)'; c.beginPath(); c.arc(sx, sy, 96, 0, TAU); c.fill();
+  const layers = [[0.58, 54, 0.0016, 0.8, 0.16], [0.7, 46, 0.0022, 3.1, 0.26], [0.82, 36, 0.003, 5.2, 0.42], [0.93, 24, 0.0042, 1.4, 0.62]];
+  layers.forEach(([b, a, f, ph, al], k) => { hill(c, TH * b + Math.sin(t * 0.15 + k) * 3, a, f, ph, `rgba(38,40,44,${al})`);
+    const my = TH * (b - 0.09 + k * 0.01); c.fillStyle = `rgba(247,245,239,${0.28 + k * 0.05})`; c.beginPath(); c.roundRect(((t * (4 + k * 2) + k * 480) % (TW + 600)) - 300, my, 420 - k * 40, 20, 10); c.fill(); });
+  c.strokeStyle = 'rgba(38,40,44,0.7)'; c.lineWidth = 3; c.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const x = ((t * 26 + i * 170) % (TW + 160)) - 80, y = TH * 0.2 + i * 22 + Math.sin(t * 2 + i) * 6; c.beginPath(); c.moveTo(x - 12, y + 3); c.quadraticCurveTo(x - 5, y - 5 + Math.sin(t * 7 + i) * 3, x, y); c.quadraticCurveTo(x + 5, y - 5 + Math.sin(t * 7 + i) * 3, x + 12, y + 3); c.stroke(); }
+}
 function bdSeigaiha(c, t) {
   c.fillStyle = grad(c, 0, 0, 0, TH, [[0, '#eef7fb'], [1, '#d7eaf4']]); c.fillRect(0, 0, TW, TH);
   const R = 74, off = (t * 10) % (R * 2);
@@ -166,6 +180,6 @@ function bdYuuyake(c, t) {
 }
 function drawBackdrop(c, t) {
   const id = themeState.bd;
-  if (id === 'hanami') bdHanami(c, t); else if (id === 'tsuki') bdTsuki(c, t); else if (id === 'washi') bdWashi(c, t); else if (id === 'seigaiha') bdSeigaiha(c, t); else if (id === 'yuuyake') bdYuuyake(c, t);
+  if (id === 'hanami') bdHanami(c, t); else if (id === 'tsuki') bdTsuki(c, t); else if (id === 'washi') bdWashi(c, t); else if (id === 'sumi') bdSumi(c, t); else if (id === 'seigaiha') bdSeigaiha(c, t); else if (id === 'yuuyake') bdYuuyake(c, t);
   else if (id === 'aurora') bdAurora(c, t); else if (id === 'bokeh') bdBokeh(c, t); else if (id === 'waves') bdWaves(c, t); else if (id === 'cinema') bdCinema(c, t); else bdHanami(c, t);
 }

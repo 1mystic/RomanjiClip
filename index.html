@@ -110,11 +110,16 @@ html{scrollbar-width:thin;scrollbar-color:#ff7fae #241b39}
 @media(max-width:900px){#app{display:block;padding:10px}#preview{position:static}#sync{max-height:none;margin-top:14px}#theme{grid-column:auto;max-height:none;margin-top:14px}}
 /* ---- pro editor layout ---- */
 [hidden]{display:none!important}
-.tplcards{display:flex;flex-direction:column;gap:8px}
-.tplcard{display:block;width:100%;text-align:left;border-radius:12px;padding:10px 12px;background:#cdbbff;color:#3a1b44}
-.tplcard b{display:block;font-size:14px}
-.tplcard small{display:block;opacity:.8;font-size:12px;line-height:1.4;font-weight:600}
-.tplcard.sel{background:#ff9cc2;outline:3px solid #ff4f93;outline-offset:1px}
+.tplcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tplcard{display:flex;flex-direction:column;gap:0;width:100%;text-align:left;border-radius:14px;padding:0;overflow:hidden;background:#2d2347;color:#f1e9ff;border:2px solid #ffffff1a;transition:transform .12s,border-color .12s}
+.tplcard:hover{background:#352a54;transform:translateY(-1px);border-color:#ffffff40}
+.tplcard .pv{display:block;height:54px;width:100%;position:relative}
+.tplcard .pv::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--dot,#fff);opacity:.9}
+.tplcard .tx{display:block;padding:8px 10px 10px}
+.tplcard b{display:block;font-size:13px;line-height:1.2}
+.tplcard small{display:block;opacity:.65;font-size:11px;line-height:1.3;font-weight:600;margin-top:2px}
+.tplcard.sel{background:#3b2d5e;border-color:#ff7fae;box-shadow:0 0 0 2px #ff7fae55}
+.tplcard.sel b::after{content:" ✓";color:#ff9cc2}
 #c{display:block;width:100%;height:100%;border-radius:0;box-shadow:none;aspect-ratio:auto}
 body.render #c{width:100vw;height:100vh}
 body{background:radial-gradient(1200px 600px at 15% -10%,#3a2d5e 0%,transparent 60%),radial-gradient(1000px 500px at 110% 10%,#4a2a5e 0%,transparent 55%),var(--bg)}
@@ -405,7 +410,7 @@ code{background:#1b1530;border-radius:5px;padding:1px 5px;font-size:11px}
 
     <div class="grp"><div class="lbl">Backdrop</div><div id="bdRow" class="chips g3"></div>
       <label class="chk"><input type="checkbox" id="stillsToggle"> Include the 15 built-in film stills</label></div>
-    <div class="grp"><div class="lbl">Lyric bar</div><div id="tplRow" class="chips g4"></div>
+    <div class="grp"><div class="lbl">Lyric bar</div><div id="tplRow" class="chips g3"></div>
       <div class="lbl sub2">Variant</div><div id="vrRow" class="chips g3"></div></div>
     <div class="grp"><div class="lbl">Palette</div><div id="palRow" class="chips g2"></div></div>
     <div class="grp"><div class="lbl">Font</div><div id="fontRow" class="chips g2"></div></div>
@@ -482,6 +487,9 @@ setLyrics(window.LYRICS || []);
 
 /* ---------------- themes (palette / font / template) ---------------- */
 const PALETTES = [
+  { name:'Sumi', rBase:'#a7a49c', rFill:'#c8323c', eBase:'#9a978f', eFill:'#3d4147', edge:'#fbfaf6', star:'#e3b44c',
+    panel:['#faf8f3','#ebe8e0'], dots:'rgba(90,90,90,0.12)', border:'#d8d4c8', card:'rgba(252,251,247,0.94)',
+    dash:'#c9c4b6', cardEdge:'#dedacd', prog:['#6b6f76','#c8323c'], progBg:'#dedacd', time:'#9a978f', charm:'#c8323c', ink:'#26282c' },
   { name:'Washi', rBase:'#bfa99a', rFill:'#e8647c', eBase:'#a99a8c', eFill:'#4f8f86', edge:'#fffaf2', star:'#f6c453',
     panel:['#fffaf2','#f6ecdc'], dots:'rgba(200,160,120,0.16)', border:'#e6d5bd', card:'rgba(255,252,246,0.92)',
     dash:'#e8b9ae', cardEdge:'#efe0cc', prog:['#f4a7b6','#e8647c'], progBg:'#eadcc8', time:'#b0a090', charm:'#e8647c', ink:'#4a3a38' },
@@ -545,27 +553,28 @@ function themeToParams() { return { pal:themeState.pal, font:themeState.font, tp
 
 /* Full project templates: theme + title banner + built-in stills in one click */
 const PROJECT_TEMPLATES = [
-  { id: 'hanami', name: 'Hanami Minimal', desc: 'Soft cherry-blossom mist, falling petals, washi lyric bar and a cream title card.',
+  { id: 'hanami', name: 'Hanami Minimal', swatch: 'linear-gradient(135deg,#fff3f6,#fbc9d8 60%,#e9d4f1)', dot: '#ffb7c5', tag: 'Blossom mist · petals', desc: 'Soft cherry-blossom mist, falling petals, washi lyric bar and a cream title card.',
     theme: { bd: 'hanami', tpl: 'zen', vr: 0, pal: 'Washi', font: 'Maru Gothic', st: 0 },
     banner: { style: 'washi', anim: 'fadeup', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
-  { id: 'tsuki', name: 'Tsuki Night', desc: 'Quiet moonlit sky with stars and fireflies, frosted lyric bar, red hanko seal title.',
+  { id: 'tsuki', name: 'Tsuki Night', swatch: 'linear-gradient(180deg,#14173d,#3a3566 70%,#4a3d73)', dot: '#fff4d6', tag: 'Moonlit stars · hanko', desc: 'Quiet moonlit sky with stars and fireflies, frosted lyric bar, red hanko seal title.',
     theme: { bd: 'tsuki', tpl: 'zen', vr: 1, pal: 'Tsuki', font: 'Maru Gothic', st: 0 },
     banner: { style: 'hanko', anim: 'fade', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
-  { id: 'washi', name: 'Washi Sun', desc: 'Warm handmade-paper texture with a single crimson sun. Calm, graphic and minimal.',
+  { id: 'washi', name: 'Washi Sun', swatch: 'linear-gradient(135deg,#fbf5e9,#f1e3cb)', dot: '#e8647c', tag: 'Paper texture · red sun', desc: 'Warm handmade-paper texture with a single crimson sun. Calm, graphic and minimal.',
     theme: { bd: 'washi', tpl: 'zen', vr: 2, pal: 'Ume', font: 'Maru Gothic', st: 0 },
     banner: { style: 'washi', anim: 'zoom', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
-  { id: 'sora', name: 'Seigaiha Sky', desc: 'Pale blue traditional wave pattern drifting under a white sun, clean and airy.',
+  { id: 'sora', name: 'Seigaiha Sky', swatch: 'linear-gradient(180deg,#eef7fb,#bcdcec)', dot: '#ffffff', tag: 'Blue waves · airy', desc: 'Pale blue traditional wave pattern drifting under a white sun, clean and airy.',
     theme: { bd: 'seigaiha', tpl: 'zen', vr: 0, pal: 'Sora', font: 'Maru Gothic', st: 0 },
     banner: { style: 'washi', anim: 'fadeup', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
-  { id: 'yuuyake', name: 'Yuuyake Sunset', desc: 'Peach-to-lavender evening sky, layered hills, drifting clouds and little birds.',
+  { id: 'yuuyake', name: 'Yuuyake Sunset', swatch: 'linear-gradient(180deg,#ffd9c7,#ffb9b9 50%,#a995d6)', dot: '#fff1d6', tag: 'Evening sky · hills', desc: 'Peach-to-lavender evening sky, layered hills, drifting clouds and little birds.',
     theme: { bd: 'yuuyake', tpl: 'zen', vr: 1, pal: 'Ume', font: 'Maru Gothic', st: 0 },
     banner: { style: 'hanko', anim: 'fadeup', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
-  { id: 'omtomc', name: 'One More Time, One More Chance', desc: 'Sakura Romance: animated scenes, the 15 built-in film stills, kawaii title card and lyric panel.',
+  { id: 'omtomc', name: 'One More Time, One More Chance', swatch: 'linear-gradient(135deg,#ffdfeb,#ffb0cd)', dot: '#ff4f93', tag: 'Sakura Romance · stills', desc: 'Sakura Romance: animated scenes, the 15 built-in film stills, kawaii title card and lyric panel.',
     theme: { bd: 'sakura', tpl: 'scallop', vr: 0, pal: 'Sakura', font: 'Marshmallow', st: 1 },
     banner: { style: 'card', anim: 'fadeup', l1: 'One More Time,', l2: 'One More Chance', artist: 'Masayoshi Yamazaki', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
-  { id: 'studio', name: 'Studio Dark', desc: 'Cinematic dark look: aurora backdrop, minimal lyric bar, your own images.',
-    theme: { bd: 'aurora', tpl: 'minimal', vr: 0, pal: 'Studio', font: 'Studio Sans', st: 0 },
-    banner: { style: 'cinematic', anim: 'fadeup', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } }
+  { id: 'sumi', name: 'Sumi Ink', swatch: 'linear-gradient(180deg,#f4f2ec,#d9d6cd)', dot: '#c8323c', tag: 'Ink wash · monochrome',
+    desc: 'Monochrome sumi-e ink wash mountains under a single vermilion sun. Quiet, graphic and minimal.',
+    theme: { bd: 'sumi', tpl: 'zen', vr: 2, pal: 'Sumi', font: 'Maru Gothic', st: 0 },
+    banner: { style: 'washi', anim: 'fade', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } }
 ];
 function applyProjectTemplate(id) {
   const t = PROJECT_TEMPLATES.find(x => x.id === id); if (!t) return;
@@ -1235,7 +1244,9 @@ if (!RENDER) {
     }
     PROJECT_TEMPLATES.forEach(t => {
       const b = document.createElement('button'); b.className = 'tplcard'; b.dataset.id = t.id;
-      b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = t.name; b.lastChild.textContent = t.desc;
+      b.innerHTML = '<span class="pv"></span><span class="tx"><b></b><small></small></span>'; b.title = t.desc;
+      b.firstChild.style.background = t.swatch; b.firstChild.style.setProperty('--dot', t.dot || '#fff');
+      b.querySelector('b').textContent = t.name; b.querySelector('small').textContent = t.tag;
       b.onclick = () => { applyProjectTemplate(t.id); syncBannerInputs(); refreshLane(); refreshSel(); };
       $('lookRow').appendChild(b);
     });

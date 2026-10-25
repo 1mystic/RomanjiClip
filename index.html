@@ -270,18 +270,50 @@ code{background:#1b1530;border-radius:5px;padding:1px 5px;font-size:11px}
 #waveload small{font-size:11px;font-weight:600;opacity:.75}
 #waveload:hover{transform:translate(-50%,-50%) scale(1.03)}
 #waveload:active{transform:translate(-50%,-50%) scale(.98)}
+/* ---- header polish ---- */
+#topbar{gap:14px;padding:0 16px;height:52px;background:linear-gradient(#1d1733,#161126);border-bottom:1px solid #ffffff1a;box-shadow:0 1px 0 #0006,0 6px 20px #0004}
+#topbar .brand{gap:10px}
+#topbar .brand img{width:28px;height:28px;filter:drop-shadow(0 2px 6px #ff7fae66)}
+#topbar .bname{display:flex;flex-direction:column;line-height:1.1}
+#topbar .bname b{font-size:15px;letter-spacing:.01em;color:#fff}
+#topbar .bname small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.5;font-weight:700;margin-top:2px}
+#topbar .sep{width:1px;height:26px;background:#ffffff1f}
+#topbar .grp{display:flex;gap:2px;padding:3px;border-radius:10px;background:#ffffff0a;border:1px solid #ffffff10}
+#topbar .tb{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;font-size:12px;font-weight:700;border-radius:7px;background:transparent;color:#e6dcf7;border:0;transition:background .15s,color .15s}
+#topbar .tb:hover{background:#ffffff18;color:#fff}
+#topbar .tb:active{background:#ffffff26}
+#topbar .tb .ic{font-size:14px;opacity:.75;line-height:1}
+#topbar .tb.accent{background:linear-gradient(135deg,#ff7fae,#c77dff);color:#2b1236}
+#topbar .tb.accent .ic{opacity:.9}
+#topbar .tb.accent:hover{filter:brightness(1.08);background:linear-gradient(135deg,#ff7fae,#c77dff);color:#2b1236}
+#topbar .acts{margin-left:auto}
+#autosaveWrap{flex-direction:row;align-items:center;gap:8px;max-width:none;margin:0;padding:6px 12px;border-radius:999px;background:#ffffff0a;border:1px solid #ffffff14}
+#autosaveWrap::before{content:"";width:8px;height:8px;border-radius:50%;background:#8f83ad;flex:none}
+#autosaveWrap[data-state="saving"]::before{background:#ffd24d;animation:aspulse 1s infinite}
+#autosaveWrap[data-state="saved"]::before,#autosaveWrap[data-state="restored"]::before{background:#58e0a0;box-shadow:0 0 8px #58e0a088}
+#autosaveWrap[data-state="warn"]::before,#autosaveWrap[data-state="unavailable"]::before{background:#ff6b81}
+#autosaveState{font-size:11px;letter-spacing:.06em}
+#autosaveNote{display:none}
+@keyframes aspulse{50%{opacity:.3}}
+@media(max-width:1000px){#topbar{height:auto;flex-wrap:wrap;padding:8px 12px}#topbar .sep{display:none}#topbar .acts{margin-left:0}}
 </style>
 </head>
 <body>
 <header id="topbar">
-  <span class="brand"><img src="favicon.svg" alt=""> RomanjiClip <small>lyric video studio</small></span>
+  <span class="brand"><img src="favicon.svg" alt=""><span class="bname"><b>RomanjiClip</b><small>Lyric Video Studio</small></span></span>
+  <span class="sep"></span>
+  <span class="grp" role="group" aria-label="Media">
+    <label class="btn tb" title="Load an audio file"><span class="ic">♪</span>Load audio<input id="mp3" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden></label>
+    <label class="btn tb" title="Load lyrics from .json, .js or .txt"><span class="ic">≡</span>Load lyrics<input id="lyf" type="file" accept=".json,.js,.txt" hidden></label>
+  </span>
+  <span class="sep"></span>
+  <span class="grp" role="group" aria-label="Tools">
+    <button class="alt tb accent" id="syncbtn" title="Paste lyrics and tap-sync them to the audio"><span class="ic">⏱</span>Sync lyrics</button>
+    <button class="alt tb" id="restoreSession" title="Restore the last autosaved session"><span class="ic">↺</span>Restore session</button>
+    <button class="alt tb" id="fs" title="Fullscreen preview"><span class="ic">⛶</span>Fullscreen</button>
+  </span>
   <span class="acts">
-    <label class="btn">Load audio<input id="mp3" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden></label>
-    <label class="btn">Load lyrics<input id="lyf" type="file" accept=".js,.json,.txt" hidden></label>
-    <button class="alt" id="restoreSession">↺ Restore last session</button>
-    <button class="alt" id="syncbtn">⏱ Sync lyrics</button>
-    <button class="alt" id="fs">⛶ Fullscreen</button>
-    <span id="autosaveWrap" data-state="idle"><span id="autosaveState">Autosave: idle</span><small id="autosaveNote">Local to this browser/site origin. Re-select local audio/uploaded media after reload, or use template export/import.</small></span>
+    <span id="autosaveWrap" data-state="idle" title="Local to this browser/site origin. Re-select local audio/uploaded media after reload, or use template export/import."><span id="autosaveState">Autosave: idle</span><small id="autosaveNote">Local to this browser</small></span>
   </span>
 </header>
 <div id="errbar" hidden></div>
@@ -325,7 +357,7 @@ code{background:#1b1530;border-radius:5px;padding:1px 5px;font-size:11px}
     <div class="grp"><div class="lbl"><span class="step">3</span>Fine-tune timings</div>
       <div class="row"><small>Click a row to pause and edit · ▶ previews the line</small></div>
       <div id="tablewrap"><table id="tbl"></table></div>
-      <div class="btnrow"><button id="apply">Apply changes</button><button id="dl" class="alt">⬇ Download lyrics.js</button></div></div>
+      <div class="btnrow"><button id="apply">Apply changes</button><button id="dl" class="alt">⬇ Download lyrics.json</button></div></div>
   </div>
 
   <div id="bannerPane" class="pane" hidden>
@@ -338,7 +370,7 @@ code{background:#1b1530;border-radius:5px;padding:1px 5px;font-size:11px}
       <label class="fld">Subtitle <input type="text" id="bl2" placeholder="Optional second line"></label>
       <label class="fld">Artist <input type="text" id="bart" placeholder="Artist name (blank to hide)"></label>
       <div class="fg">
-        <label class="fld">Style <select id="bstyle"><option value="cinematic">Cinematic</option><option value="minimal">Minimal</option><option value="ribbon">Ribbon</option><option value="glow">Glow</option><option value="card">Sakura card</option></select></label>
+        <label class="fld">Style <select id="bstyle"><option value="washi">Washi card</option><option value="hanko">Hanko seal</option><option value="cinematic">Cinematic</option><option value="minimal">Minimal</option><option value="ribbon">Ribbon</option><option value="glow">Glow</option><option value="card">Sakura card</option></select></label>
         <label class="fld">Animation <select id="banim"><option value="fadeup">Fade up</option><option value="zoom">Zoom pop</option><option value="slide">Slide in</option><option value="fade">Fade</option></select></label>
         <label class="fld">Start (s) <input id="bstart" type="number" step="0.5" min="0"></label>
         <label class="fld">Duration (s) <input id="bdur" type="number" step="0.5" min="1"></label>
@@ -425,7 +457,6 @@ code{background:#1b1530;border-radius:5px;padding:1px 5px;font-size:11px}
 <script src="scenes.js"></script>
 <script src="stills.js"></script>
 <script src="backdrops.js"></script>
-<script src="lyrics.js"></script>
 <script>
 'use strict';
 const P = new URLSearchParams(location.search), RENDER = P.has('render');
@@ -447,10 +478,22 @@ function setLyrics(arr) {
   });
   queueSessionSave('lyrics');
 }
-setLyrics(window.LYRICS);
+setLyrics(window.LYRICS || []);
 
 /* ---------------- themes (palette / font / template) ---------------- */
 const PALETTES = [
+  { name:'Washi', rBase:'#bfa99a', rFill:'#e8647c', eBase:'#a99a8c', eFill:'#4f8f86', edge:'#fffaf2', star:'#f6c453',
+    panel:['#fffaf2','#f6ecdc'], dots:'rgba(200,160,120,0.16)', border:'#e6d5bd', card:'rgba(255,252,246,0.92)',
+    dash:'#e8b9ae', cardEdge:'#efe0cc', prog:['#f4a7b6','#e8647c'], progBg:'#eadcc8', time:'#b0a090', charm:'#e8647c', ink:'#4a3a38' },
+  { name:'Sora', rBase:'#9bb4c8', rFill:'#4f94d4', eBase:'#8aa3b4', eFill:'#e0758f', edge:'#f8fcff', star:'#ffd86b',
+    panel:['#f6fbff','#e2eff9'], dots:'rgba(120,170,210,0.16)', border:'#c4dcee', card:'rgba(255,255,255,0.9)',
+    dash:'#a9cde8', cardEdge:'#d4e6f3', prog:['#8ec5f0','#b6a4ee'], progBg:'#d3e5f2', time:'#8fa8bc', charm:'#6aaee6', ink:'#2c4258' },
+  { name:'Tsuki', rBase:'#a49ccc', rFill:'#6c6fd8', eBase:'#9490b8', eFill:'#d86f9a', edge:'#fbfaff', star:'#ffe9a3',
+    panel:['#f6f4fd','#e4e1f4'], dots:'rgba(150,140,210,0.16)', border:'#cfcaec', card:'rgba(255,255,255,0.88)',
+    dash:'#b7b0e6', cardEdge:'#dcd8f2', prog:['#8f93e8','#c58be6'], progBg:'#dad6f0', time:'#9a94c0', charm:'#9a8ee8', ink:'#2b2850' },
+  { name:'Ume', rBase:'#c09aae', rFill:'#b2487c', eBase:'#a88a99', eFill:'#4a8f7a', edge:'#fffafc', star:'#f6c453',
+    panel:['#fff6f8','#f8e3ea'], dots:'rgba(210,150,175,0.16)', border:'#efc9d6', card:'rgba(255,251,252,0.92)',
+    dash:'#e7a9bf', cardEdge:'#f3d6e0', prog:['#f09ab8','#b2487c'], progBg:'#f1d8e1', time:'#b790a2', charm:'#d9648f', ink:'#4a2a3a' },
   { name:'Studio', rBase:'#8896bd', rFill:'#5aa2ff', eBase:'#7a88ad', eFill:'#7ee0c3', edge:'rgba(8,10,26,0.9)', star:'#ffd24d',
     panel:['#f4f6fb','#dde3f2'], dots:'rgba(120,140,200,0.18)', border:'#b8c4e2', card:'rgba(255,255,255,0.88)',
     dash:'#9fb4e8', cardEdge:'#cfd8f0', prog:['#4f8cff','#8b5cf6'], progBg:'#d4dcf0', time:'#9aa8c8', charm:'#6aa5ff', ink:'#1f2a44' },
@@ -480,33 +523,49 @@ const PALETTES = [
     dash:'#5fc2c6', cardEdge:'#bde6e8', prog:['#3fc2c6','#5f8fff'], progBg:'#c2e8ea', time:'#5f93a0', charm:'#ff7fae', ink:'#23444c' },
 ];
 const FONTSETS = [
+  { name:'Maru Gothic', fr:'Fredoka, "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "M PLUS Rounded 1c", "Yu Gothic", "Noto Sans JP", sans-serif', nu:'Nunito, "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "M PLUS Rounded 1c", "Yu Gothic", "Noto Sans JP", sans-serif', wr:600, we:700 },
   { name:'Studio Sans', fr:'Inter, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans JP", sans-serif', nu:'Inter, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans JP", sans-serif', wr:700, we:600 },
   { name:'Marshmallow', fr:'Fredoka, "Nunito", sans-serif', nu:'Nunito, sans-serif', wr:600, we:700 },
   { name:'Gothic Pop', fr:'"Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif', nu:'"Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif', wr:800, we:700 },
   { name:'Serif Dream', fr:'Georgia, "Times New Roman", serif', nu:'Georgia, "Times New Roman", serif', wr:700, we:700 },
   { name:'Mono Retro', fr:'ui-monospace, "Courier New", monospace', nu:'ui-monospace, "Courier New", monospace', wr:700, we:700 },
 ];
-const TPLNAMES = ['minimal', 'scallop', 'neon', 'paper'];
-const TPLVARS = { scallop:['Hearts','Gingham','Stars'], minimal:['Dark','Frost','Gradient'], neon:['Glow','Grid','Frame'], paper:['Ruled','Graph','Kraft'] };
-let themeState = { pal:'Studio', font:'Studio Sans', tpl:'minimal', vr:0, bd:'aurora', st:0 };
+const TPLNAMES = ['zen', 'minimal', 'scallop', 'neon', 'paper'];
+const TPLVARS = { zen:['Washi','Mist','Hanko'], scallop:['Hearts','Gingham','Stars'], minimal:['Dark','Frost','Gradient'], neon:['Glow','Grid','Frame'], paper:['Ruled','Graph','Kraft'] };
+let themeState = { pal:'Washi', font:'Maru Gothic', tpl:'zen', vr:0, bd:'hanami', st:0 };
 let PAL = PALETTES[0];
 function setPalette(name) { PAL = PALETTES.find(p => p.name === name) || PALETTES[0]; themeState.pal = PAL.name; queueSessionSave('theme'); }
 function setFont(name) { const f = FONTSETS.find(f => f.name === name) || FONTSETS[0]; themeState.font = f.name; FR = f.fr; NU = f.nu; WR = f.wr; WE = f.we; LY.forEach(l => { l._lay = 0; }); queueSessionSave('theme'); }
 function setTemplate(name) { themeState.tpl = TPLNAMES.includes(name) ? name : TPLNAMES[0]; themeState.vr = Math.min(themeState.vr, 2); queueSessionSave('theme'); }
 function setStills(on) { themeState.st = +on ? 1 : 0; queueSessionSave('theme'); }
-function setBackdrop(id) { themeState.bd = BACKDROPS.some(b => b.id === id) ? id : 'aurora'; queueSessionSave('theme'); }
+function setBackdrop(id) { themeState.bd = BACKDROPS.some(b => b.id === id) ? id : 'hanami'; queueSessionSave('theme'); }
 function setVariant(n) { n = Math.round(+n); themeState.vr = n >= 0 && n <= 2 ? n : 0; queueSessionSave('theme'); }
 function getTheme() { return { ...themeState }; }
 function themeToParams() { return { pal:themeState.pal, font:themeState.font, tpl:themeState.tpl, vr:String(themeState.vr), bd:themeState.bd, st:String(themeState.st) }; }
 
 /* Full project templates: theme + title banner + built-in stills in one click */
 const PROJECT_TEMPLATES = [
-  { id: 'studio', name: 'Studio', desc: 'Clean cinematic default: aurora backdrop, minimal lyric bar, your own images.',
-    theme: { bd: 'aurora', tpl: 'minimal', vr: 0, pal: 'Studio', font: 'Studio Sans', st: 0 },
-    banner: { style: 'cinematic', anim: 'fadeup', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
+  { id: 'hanami', name: 'Hanami Minimal', desc: 'Soft cherry-blossom mist, falling petals, washi lyric bar and a cream title card.',
+    theme: { bd: 'hanami', tpl: 'zen', vr: 0, pal: 'Washi', font: 'Maru Gothic', st: 0 },
+    banner: { style: 'washi', anim: 'fadeup', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
+  { id: 'tsuki', name: 'Tsuki Night', desc: 'Quiet moonlit sky with stars and fireflies, frosted lyric bar, red hanko seal title.',
+    theme: { bd: 'tsuki', tpl: 'zen', vr: 1, pal: 'Tsuki', font: 'Maru Gothic', st: 0 },
+    banner: { style: 'hanko', anim: 'fade', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
+  { id: 'washi', name: 'Washi Sun', desc: 'Warm handmade-paper texture with a single crimson sun. Calm, graphic and minimal.',
+    theme: { bd: 'washi', tpl: 'zen', vr: 2, pal: 'Ume', font: 'Maru Gothic', st: 0 },
+    banner: { style: 'washi', anim: 'zoom', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
+  { id: 'sora', name: 'Seigaiha Sky', desc: 'Pale blue traditional wave pattern drifting under a white sun, clean and airy.',
+    theme: { bd: 'seigaiha', tpl: 'zen', vr: 0, pal: 'Sora', font: 'Maru Gothic', st: 0 },
+    banner: { style: 'washi', anim: 'fadeup', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
+  { id: 'yuuyake', name: 'Yuuyake Sunset', desc: 'Peach-to-lavender evening sky, layered hills, drifting clouds and little birds.',
+    theme: { bd: 'yuuyake', tpl: 'zen', vr: 1, pal: 'Ume', font: 'Maru Gothic', st: 0 },
+    banner: { style: 'hanko', anim: 'fadeup', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
   { id: 'omtomc', name: 'One More Time, One More Chance', desc: 'Sakura Romance: animated scenes, the 15 built-in film stills, kawaii title card and lyric panel.',
     theme: { bd: 'sakura', tpl: 'scallop', vr: 0, pal: 'Sakura', font: 'Marshmallow', st: 1 },
-    banner: { style: 'card', anim: 'fadeup', l1: 'One More Time,', l2: 'One More Chance', artist: 'Masayoshi Yamazaki', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } }
+    banner: { style: 'card', anim: 'fadeup', l1: 'One More Time,', l2: 'One More Chance', artist: 'Masayoshi Yamazaki', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } },
+  { id: 'studio', name: 'Studio Dark', desc: 'Cinematic dark look: aurora backdrop, minimal lyric bar, your own images.',
+    theme: { bd: 'aurora', tpl: 'minimal', vr: 0, pal: 'Studio', font: 'Studio Sans', st: 0 },
+    banner: { style: 'cinematic', anim: 'fadeup', l1: 'Song Title', l2: '', artist: 'Artist Name', start: 0, dur: 8, show: true, endShow: true, endText: 'thank you for listening' } }
 ];
 function applyProjectTemplate(id) {
   const t = PROJECT_TEMPLATES.find(x => x.id === id); if (!t) return;
@@ -628,6 +687,27 @@ function tplScallop(c, t, D) {
   c.fillStyle = PAL.star; star4(c, 120, 36, 11 + Math.sin(t * 4) * 2, t); c.fill(); star4(c, 1800, 276, 11 + Math.cos(t * 4) * 2, -t); c.fill();
   lyricBlock(c, t); progCard(c, t, D);
 }
+function progZen(c, t, D) {
+  const px0 = 110, px1 = 1810, pr = clamp(t / D), by = 300, kx = px0 + (px1 - px0) * pr;
+  c.lineCap = 'round'; c.lineWidth = 4; c.strokeStyle = PAL.progBg; c.beginPath(); c.moveTo(px0, by); c.lineTo(px1, by); c.stroke();
+  c.strokeStyle = grad(c, px0, 0, px1, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.beginPath(); c.moveTo(px0, by); c.lineTo(Math.max(px0 + 0.1, kx), by); c.stroke();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(kx, by, 9, 0, TAU); c.fill(); c.strokeStyle = PAL.rFill; c.lineWidth = 3.5; c.stroke();
+  c.font = `${WE} 15px ${NU}`; c.fillStyle = PAL.time; c.textAlign = 'left'; c.fillText(fmt(t), px0 - 20, 322); c.textAlign = 'right'; c.fillText(fmt(D), px1 + 20, 322); c.textAlign = 'left';
+}
+function tplZen(c, t, D) {
+  const v = themeState.vr;
+  if (v === 1) { c.fillStyle = 'rgba(255,255,255,0.84)'; c.fillRect(0, 0, TW, PH); }
+  else { c.fillStyle = grad(c, 0, 0, 0, PH, [[0, PAL.panel[0]], [1, PAL.panel[1]]]); c.fillRect(0, 0, TW, PH); }
+  if (v === 0) { c.save(); c.strokeStyle = PAL.dots; c.lineWidth = 1.2; for (let i = 0; i < 90; i++) { const x = rnd(i * 2.9) * TW, y = rnd(i * 6.1) * PH, l = 10 + rnd(i * 4.4) * 30, a = rnd(i) * Math.PI; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } c.restore(); }
+  c.fillStyle = grad(c, 0, 0, TW, 0, [[0, 'rgba(255,255,255,0)'], [0.5, PAL.prog[0]], [1, 'rgba(255,255,255,0)']]); c.fillRect(0, 0, TW, 3);
+  c.fillStyle = PAL.rFill; c.beginPath(); c.arc(960, 1.5, 7, 0, TAU); c.fill();
+  if (v === 2) {
+    c.strokeStyle = PAL.cardEdge; c.lineWidth = 2; c.beginPath(); c.roundRect(50, 26, TW - 100, 248, 22); c.stroke();
+    c.save(); c.translate(100, 76); c.rotate(-0.06); c.fillStyle = '#d9344a'; c.beginPath(); c.roundRect(-18, -18, 36, 36, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 7, 0, TAU); c.fill(); c.restore();
+    petal(c, 1822, 68, 10, 0.6 + Math.sin(t) * 0.1, PAL.prog[0]); petal(c, 1796, 92, 7, -0.4, PAL.prog[0]);
+  }
+  lyricBlock(c, t); progZen(c, t, D);
+}
 function tplMinimal(c, t, D) {
   const v = themeState.vr;
   if (v === 0) c.fillStyle = 'rgba(18,10,28,0.78)';
@@ -664,7 +744,7 @@ function tplPaper(c, t, D) {
 }
 function drawBottom(c, t, D) {
   c.save(); c.translate(0, PY);
-  ({ scallop: tplScallop, minimal: tplMinimal, neon: tplNeon, paper: tplPaper }[themeState.tpl] || tplScallop)(c, t, D);
+  ({ zen: tplZen, scallop: tplScallop, minimal: tplMinimal, neon: tplNeon, paper: tplPaper }[themeState.tpl] || tplScallop)(c, t, D);
   c.restore();
 }
 
@@ -676,7 +756,7 @@ const BANNER = {
   artist: P.has('ba') ? P.get('ba') : 'Artist Name',
   start: Math.max(0, +(P.get('bs') || 0)),
   dur: Math.max(1, +(P.get('bd') || 8)),
-  style: ['cinematic', 'card', 'ribbon', 'minimal', 'glow'].includes(P.get('bst')) ? P.get('bst') : 'cinematic',
+  style: ['washi', 'hanko', 'cinematic', 'card', 'ribbon', 'minimal', 'glow'].includes(P.get('bst')) ? P.get('bst') : 'washi',
   anim: ['fadeup', 'zoom', 'slide', 'fade'].includes(P.get('ban')) ? P.get('ban') : 'fadeup',
   media: null, mkind: '', mname: '', fit: 'cover', dim: 0.25, textOver: true, fillGaps: true,
   endShow: P.get('bendshow') !== '0',
@@ -779,7 +859,22 @@ function bannerText(c, o) {
 }
 function drawBannerCard(c, t) {
   const st = BANNER.style, over = !!BANNER.media;
-  if (st === 'cinematic') {
+  if (st === 'washi') {
+    const two = !!(BANNER.l1 && BANNER.l2);
+    c.save(); c.shadowColor = 'rgba(120,80,70,0.22)'; c.shadowBlur = 36; c.shadowOffsetY = 10;
+    c.fillStyle = over ? 'rgba(255,251,244,0.85)' : 'rgba(255,251,244,0.94)'; c.beginPath(); c.roundRect(430, 168, 1060, two ? 350 : 316, 30); c.fill(); c.restore();
+    c.strokeStyle = PAL.cardEdge; c.lineWidth = 3; c.beginPath(); c.roundRect(448, 186, 1024, two ? 314 : 280, 20); c.stroke();
+    c.fillStyle = PAL.rFill; c.beginPath(); c.arc(960, 168, 22, 0, TAU); c.fill();
+    c.strokeStyle = '#fffaf2'; c.lineWidth = 5; c.beginPath(); c.arc(960, 168, 22, 0, TAU); c.stroke();
+    bannerText(c, { c1: PAL.ink, c2: PAL.ink, ca: PAL.eBase, upper: true, spacing: 7 });
+    c.fillStyle = PAL.prog[0]; for (const [x, y, r, a] of [[490, 226, 9, 0.5], [1432, two ? 478 : 442, 11, 0.6], [1396, 226, 6, 0.4]]) { petal(c, x, y, r, a + t * 0.3, PAL.prog[0]); }
+  } else if (st === 'hanko') {
+    c.save(); c.translate(960, 178); c.rotate(-0.05); c.fillStyle = '#d9344a'; c.beginPath(); c.roundRect(-34, -34, 68, 68, 12); c.fill();
+    c.fillStyle = '#fff'; c.font = `700 40px ${FR}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('歌', 0, 3); c.restore();
+    c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillRect(520, 177, 360, 2); c.fillRect(1040, 177, 360, 2);
+    bannerText(c, { c1: '#ffffff', c2: '#ffffff', ca: '#fff3ea', glow: 'rgba(40,20,60,0.55)', upper: true, spacing: 8 });
+    c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillRect(760, (BANNER.l1 && BANNER.l2) ? 500 : 462, 400, 2);
+  } else if (st === 'cinematic') {
     const n = (BANNER.l1 ? 1 : 0) + (BANNER.l2 ? 1 : 0), by = n > 1 ? 196 : 244;
     c.fillStyle = grad(c, 900, 0, 1020, 0, [[0, PAL.prog[0]], [1, PAL.prog[1]]]); c.fillRect(900, by, 120, 5);
     bannerText(c, { c1: '#ffffff', c2: '#dfe6ff', ca: '#b9c6e8', glow: 'rgba(0,0,0,0.6)', upper: true, spacing: 8 });
@@ -842,7 +937,7 @@ function drawOverlay(c, t, D) {
 }
 
 /* theme init from URL (?pal=&font=&tpl=; unknown names fall back to defaults) */
-setPalette(P.get('pal') || 'Studio'); setFont(P.get('font') || 'Studio Sans'); setTemplate(P.get('tpl') || 'minimal'); setVariant(P.get('vr') || 0); setBackdrop(P.get('bd') || 'aurora'); setStills(P.get('st') || 0);
+setPalette(P.get('pal') || 'Washi'); setFont(P.get('font') || 'Maru Gothic'); setTemplate(P.get('tpl') || 'zen'); setVariant(P.get('vr') || 0); setBackdrop(P.get('bd') || 'hanami'); setStills(P.get('st') || 0);
 
 /* ---------------- frame ---------------- */
 let UCLIPS = []; // session image clips: {id,name,img,s,e} in absolute song seconds
@@ -919,7 +1014,7 @@ function applySavedSession(s, fromBoot = false) {
     const b = s.banner || {};
     Object.assign(BANNER, {
       show: sBool(b.show, true), l1: sStr(b.l1, ''), l2: sStr(b.l2, ''), artist: sStr(b.artist, ''), start: Math.max(0, sNum(b.start, 0)), dur: Math.max(1, sNum(b.dur, 8)),
-      style: ['cinematic', 'card', 'ribbon', 'minimal', 'glow'].includes(b.style) ? b.style : 'cinematic',
+      style: ['washi', 'hanko', 'cinematic', 'card', 'ribbon', 'minimal', 'glow'].includes(b.style) ? b.style : 'washi',
       anim: ['fadeup', 'zoom', 'slide', 'fade'].includes(b.anim) ? b.anim : 'fadeup', fit: b.fit === 'contain' ? 'contain' : 'cover',
       dim: Math.min(0.8, Math.max(0, sNum(b.dim, 0.25))), textOver: sBool(b.textOver, true), fillGaps: sBool(b.fillGaps, true),
       endShow: sBool(b.endShow, true), endText: sStr(b.endText, '')
@@ -1209,7 +1304,7 @@ if (!RENDER) {
       const b = T.banner || {};
       Object.assign(BANNER, {
         show: bool(b.show, true), l1: str(b.l1, ''), l2: str(b.l2, ''), artist: str(b.artist, ''), start: Math.max(0, num(b.start, 0)), dur: Math.max(1, num(b.dur, 8)),
-        style: ['cinematic', 'card', 'ribbon', 'minimal', 'glow'].includes(b.style) ? b.style : 'cinematic',
+        style: ['washi', 'hanko', 'cinematic', 'card', 'ribbon', 'minimal', 'glow'].includes(b.style) ? b.style : 'washi',
         anim: ['fadeup', 'zoom', 'slide', 'fade'].includes(b.anim) ? b.anim : 'fadeup', fit: b.fit === 'contain' ? 'contain' : 'cover',
         dim: Math.min(0.8, Math.max(0, num(b.dim, 0.25))), textOver: bool(b.textOver, true), fillGaps: bool(b.fillGaps, true),
         endShow: bool(b.endShow, true), endText: str(b.endText, '')
@@ -1240,6 +1335,10 @@ if (!RENDER) {
     };
   })();
   function loadLyricsText(s) { try { setLyrics(JSON.parse(s.slice(s.indexOf('['), s.lastIndexOf(']') + 1))); buildTable(); } catch (err) { alert('Could not read that lyrics file'); } }
+  // Default lyrics come from lyrics.json (works on static hosting); a saved browser session takes priority.
+  const lyricsJsonReady = fetch('lyrics.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : [])
+    .then(arr => { if (Array.isArray(arr) && arr.length && !LY.length) { setLyrics(arr); buildTable(); } }).catch(() => {});
+  window.ready = Promise.all([window.ready, lyricsJsonReady]);
 
   /* ----- audio waveform timeline (feature 1) ----- */
   const wave = $('wave'), wctx = wave.getContext('2d');
@@ -1620,9 +1719,14 @@ if (!RENDER) {
     const tb = $('tap'); tb.classList.add('hit'); setTimeout(() => tb.classList.remove('hit'), 140);
     if (!S.on || S.idx >= S.lines.length) return;
     S.stamps[S.idx] = Math.max(0, +(AUD.currentTime - (+$('lat').value || 0)).toFixed(2)); S.idx++; nowLine();
-    if (S.idx >= S.lines.length) { S.on = false; setLyrics(S.lines.map((l, i) => ({ t: S.stamps[i], romaji: l.romaji, en: l.en }))); buildTable(); }
+    commitStamps();
+    if (S.idx >= S.lines.length) S.on = false;
   }
-  function undo() { if (S.idx > 0) { S.idx--; S.on = true; AUD.currentTime = Math.max(0, S.stamps[S.idx] - 2); nowLine(); } }
+  function commitStamps() {
+    setLyrics(S.lines.slice(0, S.idx).map((l, i) => ({ t: S.stamps[i], romaji: l.romaji, en: l.en })));
+    activeRow = -1; buildTable();
+  }
+  function undo() { if (S.idx > 0) { S.idx--; const back = S.stamps[S.idx]; S.stamps.length = S.idx; S.on = true; AUD.currentTime = Math.max(0, back - 2); commitStamps(); nowLine(); } }
   $('tap').onclick = tap; $('undo').onclick = undo;
   document.addEventListener('keydown', e => {
     if ($('sync').hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
@@ -1703,8 +1807,8 @@ if (!RENDER) {
   $('apply').onclick = () => { setLyrics(readTable()); activeRow = -1; buildTable(); };
   $('dl').onclick = () => {
     const arr = readTable().sort((a, b) => a.t - b.t);
-    const txt = 'window.LYRICS = ' + JSON.stringify(arr, null, 2) + ';\n';
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/javascript' })); a.download = 'lyrics.js'; a.click();
+    const txt = JSON.stringify(arr, null, 2) + '\n';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = 'lyrics.json'; a.click();
   };
   buildTable();
 }
